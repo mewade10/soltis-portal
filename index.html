@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Soltis Investment Advisors — Client Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #0a1f3c; --navy-light: #122a50; --gold: #b8973a; --gold-light: #d4b05a;
+  --gold-pale: #f5edd8; --white: #ffffff; --offwhite: #f8f7f4;
+  --gray-100: #f0ede8; --gray-200: #ddd9d2; --gray-400: #9c9890; --gray-700: #4a4743;
+  --text: #1a1714; --radius: 10px; --shadow: 0 2px 16px rgba(10,31,60,0.10);
+  --green: #1a6b3a; --green-pale: #e8f5ee; --red: #8b1a1a; --red-pale: #f5e8e8;
+  --blue: #2254b5; --blue-pale: #e8eef8;
+}
+html, body { font-family: 'Lato', sans-serif; background: var(--offwhite); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+/* ── LOGIN ── */
+#login-screen {
+  min-height: 100vh; background: var(--navy);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem;
+}
+.login-logo { text-align: center; margin-bottom: 2.5rem; }
+.login-wordmark { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 600; color: var(--gold-light); letter-spacing: 0.05em; display: block; }
+.login-divider { width: 48px; height: 1px; background: var(--gold); margin: 1rem auto; opacity: 0.6; }
+.login-sub { font-size: 0.7rem; color: rgba(255,255,255,0.4); letter-spacing: 0.22em; text-transform: uppercase; }
+.login-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(184,151,58,0.25); border-radius: var(--radius); padding: 2rem 1.75rem; width: 100%; max-width: 360px; }
+.login-card h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 500; color: var(--white); margin-bottom: 0.25rem; }
+.login-card p { font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-bottom: 1.5rem; font-weight: 300; }
+.login-label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 5px; }
+.login-input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.95rem; color: var(--white); font-family: 'Lato', sans-serif; outline: none; transition: border-color 0.2s; margin-bottom: 1rem; }
+.login-input:focus { border-color: var(--gold); }
+.btn-gold { width: 100%; background: var(--gold); color: var(--navy); border: none; border-radius: 6px; padding: 0.9rem; font-family: 'Lato', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+.btn-gold:hover { background: var(--gold-light); }
+.login-error { color: #f4a0a0; font-size: 0.78rem; margin-top: 0.75rem; text-align: center; min-height: 1.2em; }
+
+/* ── APP ── */
+#app { display: none; flex-direction: column; min-height: 100vh; }
+.app-header { background: var(--navy); padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+.header-brand { display: flex; align-items: center; gap: 10px; }
+.header-emblem { width: 34px; height: 34px; border: 1.5px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.header-emblem svg { width: 18px; height: 18px; }
+.header-wordmark { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; color: var(--gold-light); letter-spacing: 0.04em; }
+.header-sub { font-size: 0.58rem; color: rgba(255,255,255,0.35); letter-spacing: 0.18em; text-transform: uppercase; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.header-client-name { font-size: 0.75rem; color: rgba(255,255,255,0.55); font-weight: 400; }
+.btn-signout { background: none; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 5px 12px; font-family: 'Lato', sans-serif; font-size: 0.68rem; font-weight: 700; color: rgba(255,255,255,0.4); cursor: pointer; letter-spacing: 0.06em; }
+.btn-signout:hover { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.3); }
+.gold-bar { height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold)); }
+
+/* ── NAV TABS ── */
+.app-nav { background: var(--white); border-bottom: 1px solid var(--gray-200); padding: 0 1.25rem; display: flex; gap: 0; }
+.nav-tab { padding: 0.85rem 1.25rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray-400); cursor: pointer; border-bottom: 2.5px solid transparent; transition: all 0.15s; }
+.nav-tab:hover { color: var(--navy); }
+.nav-tab.active { color: var(--navy); border-bottom-color: var(--gold); }
+
+.app-body { flex: 1; padding: 1.5rem 1.25rem; max-width: 600px; margin: 0 auto; width: 100%; }
+
+/* Pages */
+.page { display: none; }
+.page.active { display: block; }
+.page-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 600; color: var(--navy); margin-bottom: 0.25rem; }
+.page-sub { font-size: 0.8rem; color: var(--gray-400); margin-bottom: 1.5rem; }
+
+/* Note Cards */
+.note-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); margin-bottom: 1rem; box-shadow: var(--shadow); overflow: hidden; transition: box-shadow 0.18s; }
+.note-card:hover { box-shadow: 0 4px 24px rgba(10,31,60,0.13); }
+.note-card-header { background: var(--navy); padding: 1rem 1.25rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.note-card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--gold-light); line-height: 1.3; }
+.note-type-tag { flex-shrink: 0; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 4px; padding: 3px 8px; }
+.tag-income   { background: rgba(184,151,58,0.25); color: var(--gold-light); }
+.tag-growth   { background: rgba(26,107,58,0.3); color: #6fcf97; }
+.tag-digital  { background: rgba(34,84,181,0.3); color: #90b4f7; }
+.tag-principal{ background: rgba(139,26,26,0.3); color: #f7a0a0; }
+.note-card-body { padding: 1.1rem 1.25rem; }
+.note-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-bottom: 1rem; }
+.note-meta-item { display: flex; flex-direction: column; }
+.note-meta-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 2px; }
+.note-meta-val { font-size: 0.88rem; font-weight: 700; color: var(--navy); }
+.note-desc { font-size: 0.8rem; color: var(--gray-700); line-height: 1.6; margin-bottom: 1rem; font-weight: 300; }
+.note-card-footer { padding: 0.85rem 1.25rem; background: var(--gray-100); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.note-deadline { font-size: 0.72rem; color: var(--gray-400); }
+.note-deadline strong { color: var(--red); }
+.note-min { font-size: 0.72rem; color: var(--gray-400); }
+.btn-express { background: var(--gold); color: var(--navy); border: none; border-radius: 7px; padding: 0.65rem 1.25rem; font-family: 'Lato', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; cursor: pointer; transition: background 0.18s; }
+.btn-express:hover { background: var(--gold-light); }
+.btn-expressed { background: var(--green-pale); color: var(--green); border: 1.5px solid #a8d5bc; border-radius: 7px; padding: 0.65rem 1.25rem; font-size: 0.75rem; font-weight: 700; cursor: default; }
+
+/* Submission Modal */
+#modal-overlay { display: none; position: fixed; inset: 0; z-index: 500; background: rgba(10,31,60,0.55); align-items: center; justify-content: center; padding: 1.5rem; }
+#modal-overlay.show { display: flex; }
+.modal { background: var(--white); border-radius: 12px; padding: 1.75rem; width: 100%; max-width: 400px; box-shadow: 0 8px 40px rgba(10,31,60,0.25); }
+.modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; color: var(--navy); margin-bottom: 0.25rem; }
+.modal-sub { font-size: 0.78rem; color: var(--gray-400); margin-bottom: 1.5rem; line-height: 1.5; }
+.modal-note-name { font-size: 0.8rem; font-weight: 700; color: var(--navy); background: var(--gold-pale); border-radius: 6px; padding: 8px 12px; margin-bottom: 1.25rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 5px; }
+.field input, .field textarea { width: 100%; background: var(--offwhite); border: 1px solid var(--gray-200); border-radius: 6px; padding: 0.65rem 0.85rem; font-family: 'Lato', sans-serif; font-size: 0.9rem; color: var(--text); outline: none; }
+.field input:focus, .field textarea:focus { border-color: var(--navy); background: var(--white); }
+.field textarea { resize: vertical; min-height: 70px; }
+.field-hint { font-size: 0.67rem; color: var(--gray-400); margin-top: 4px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 1.25rem; }
+.btn-cancel { flex: 1; background: var(--gray-100); color: var(--gray-700); border: none; border-radius: 7px; padding: 0.75rem; font-family: 'Lato', sans-serif; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.btn-submit { flex: 2; background: var(--navy); color: var(--white); border: none; border-radius: 7px; padding: 0.75rem; font-family: 'Lato', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; }
+.btn-submit:hover { background: var(--navy-light); }
+.modal-msg { font-size: 0.78rem; margin-top: 0.65rem; min-height: 1.2em; text-align: center; }
+
+/* My Submissions */
+.sub-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 0.85rem; box-shadow: var(--shadow); }
+.sub-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.6rem; }
+.sub-note-title { font-size: 0.88rem; font-weight: 700; color: var(--navy); }
+.sub-amount { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--navy); }
+.sub-meta { font-size: 0.72rem; color: var(--gray-400); margin-top: 4px; }
+.status-badge { display: inline-block; border-radius: 4px; padding: 3px 9px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.status-pending      { background: #fef9ec; color: #7a5a10; }
+.status-acknowledged { background: var(--blue-pale); color: var(--blue); }
+.status-confirmed    { background: var(--green-pale); color: var(--green); }
+.status-declined     { background: var(--red-pale); color: var(--red); }
+
+/* Empty state */
+.empty { text-align: center; padding: 3rem 1rem; color: var(--gray-400); }
+.empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+/* Footer */
+.app-footer { background: var(--navy); padding: 1.25rem; text-align: center; margin-top: auto; }
+.footer-wordmark { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--gold); letter-spacing: 0.06em; display: block; margin-bottom: 4px; }
+.footer-copy { font-size: 0.63rem; color: rgba(255,255,255,0.3); }
+
+.loading { text-align: center; padding: 2rem; color: var(--gray-400); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-logo">
+    <span class="login-wordmark">SOLTIS</span>
+    <div class="login-divider"></div>
+    <span class="login-sub">Investment Advisors</span>
+  </div>
+  <div class="login-card">
+    <h2>Client Portal</h2>
+    <p>Sign in to view available structured notes and express interest.</p>
+    <label class="login-label">Email</label>
+    <input class="login-input" type="email" id="login-email" placeholder="your@email.com" autocomplete="email">
+    <label class="login-label">Password</label>
+    <input class="login-input" type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn-gold" onclick="signIn()">Access Portal</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="header-emblem">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="10,2 18,7 18,13 10,18 2,13 2,7" stroke="#b8973a" stroke-width="1.5" fill="none"/>
+          <polygon points="10,5 15,8 15,12 10,15 5,12 5,8" stroke="#b8973a" stroke-width="0.8" fill="none" opacity="0.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-wordmark">SOLTIS</div>
+        <div class="header-sub">Investment Advisors</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="header-client-name" id="client-greeting"></span>
+      <button class="btn-signout" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+  <div class="gold-bar"></div>
+
+  <nav class="app-nav">
+    <div class="nav-tab active" onclick="showTab('notes')">Available Notes</div>
+    <div class="nav-tab" onclick="showTab('submissions')">My Submissions</div>
+  </nav>
+
+  <main class="app-body">
+
+    <!-- AVAILABLE NOTES -->
+    <div class="page active" id="tab-notes">
+      <div class="page-title" style="margin-bottom:0.25rem;">This Week's Notes</div>
+      <div class="page-sub">Select a note to express interest. Your advisor will follow up to confirm.</div>
+      <div id="notes-container"><div class="loading">Loading available notes...</div></div>
+    </div>
+
+    <!-- MY SUBMISSIONS -->
+    <div class="page" id="tab-submissions">
+      <div class="page-title" style="margin-bottom:0.25rem;">My Submissions</div>
+      <div class="page-sub">Track your interest submissions and their status.</div>
+      <div id="submissions-container"><div class="loading">Loading submissions...</div></div>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <span class="footer-wordmark">SOLTIS INVESTMENT ADVISORS</span>
+    <span class="footer-copy">© 2026 · Registered Investment Adviser · soltisadvisors.com</span>
+  </footer>
+</div>
+
+<!-- INTEREST MODAL -->
+<div id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Express Interest</div>
+    <div class="modal-sub">Your advisor will review your submission and follow up to confirm the trade.</div>
+    <div class="modal-note-name" id="modal-note-name"></div>
+    <input type="hidden" id="modal-note-id">
+    <div class="field">
+      <label>Investment Amount ($)</label>
+      <input type="number" id="modal-amount" placeholder="e.g. 50000" min="0" step="1000">
+      <div class="field-hint" id="modal-min-hint"></div>
+    </div>
+    <div class="field">
+      <label>Message to Advisor (optional)</label>
+      <textarea id="modal-message" placeholder="Any questions or notes for your advisor..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitInterest()">Submit Interest</button>
+    </div>
+    <div class="modal-msg" id="modal-msg"></div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://ijzbsrsaljxlsmpmgubu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqemJzcnNhbGp4bHNtcG1ndWJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NzAzMTYsImV4cCI6MjA5NDU0NjMxNn0.igY6V4sWFEdeHu5HvbID7JuA5Lduvz58czT8ZsNmQyk';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentClient = null;
+let mySubmissions = [];
+
+// ── AUTH ─────────────────────────────────────────────────────
+async function signIn() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  errEl.textContent = '';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) { errEl.textContent = 'Incorrect email or password. Please try again.'; return; }
+  bootApp(data.user);
+}
+document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
+
+async function signOut() {
+  await sb.auth.signOut();
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  currentUser = null; currentClient = null;
+}
+
+async function bootApp(user) {
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+
+  // Load client profile
+  const { data: client } = await sb.from('clients').select('*').eq('id', user.id).single();
+  currentClient = client;
+  const name = client?.full_name?.split(' ')[0] || user.email;
+  document.getElementById('client-greeting').textContent = 'Welcome, ' + name;
+
+  loadNotes();
+  loadSubmissions();
+}
+
+// Check existing session
+sb.auth.getSession().then(({ data: { session } }) => {
+  if (session) bootApp(session.user);
+});
+
+// ── NAV ──────────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── NOTES ────────────────────────────────────────────────────
+async function loadNotes() {
+  const { data: notes } = await sb.from('notes')
+    .select('*')
+    .eq('is_published', true)
+    .eq('is_closed', false)
+    .order('published_at', { ascending: false });
+
+  // Also get user's existing submissions to mark already-submitted notes
+  const { data: subs } = await sb.from('submissions').select('note_id').eq('client_id', currentUser.id);
+  const submittedNoteIds = new Set((subs || []).map(s => s.note_id));
+
+  const container = document.getElementById('notes-container');
+  if (!notes?.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div>No notes available right now — check back soon.</div></div>';
+    return;
+  }
+
+  container.innerHTML = notes.map(note => {
+    const alreadySubmitted = submittedNoteIds.has(note.id);
+    const typeLabels = { income: '💰 Income', growth: '📈 Growth', digital: '🎯 Digital', principal: '🛡 Principal' };
+    const typeClass  = { income: 'tag-income', growth: 'tag-growth', digital: 'tag-digital', principal: 'tag-principal' };
+
+    const keyTerms = buildKeyTerms(note);
+    const deadline = note.deadline
+      ? `<span>Interest deadline: <strong>${new Date(note.deadline + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}</strong></span>`
+      : '';
+
+    return `
+    <div class="note-card">
+      <div class="note-card-header">
+        <div class="note-card-title">${note.title}</div>
+        <span class="note-type-tag ${typeClass[note.note_type]}">${typeLabels[note.note_type]}</span>
+      </div>
+      <div class="note-card-body">
+        ${note.description ? `<div class="note-desc">${note.description}</div>` : ''}
+        <div class="note-meta-grid">${keyTerms}</div>
+      </div>
+      <div class="note-card-footer">
+        <div>
+          <div class="note-deadline">${deadline}</div>
+          <div class="note-min">Minimum: $${Number(note.min_investment).toLocaleString()}</div>
+        </div>
+        ${alreadySubmitted
+          ? `<div class="btn-expressed">✓ Interest Submitted</div>`
+          : `<button class="btn-express" onclick="openModal('${note.id}', '${note.title.replace(/'/g,"\\'")}', ${note.min_investment})">Express Interest</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildKeyTerms(note) {
+  const rows = [
+    ['Underlying', note.underlying],
+    ['Term', note.term],
+    note.issuer ? ['Issuer', note.issuer] : null,
+  ];
+
+  if (note.note_type === 'income') {
+    rows.push(
+      ['Annual Coupon', (note.coupon_rate || '—') + '%'],
+      ['Coupon Frequency', note.coupon_frequency || '—'],
+      ['Coupon Type', note.coupon_type || '—'],
+      ['Coupon Barrier', '-' + (note.coupon_barrier || '—') + '%'],
+      ['Principal Barrier', '-' + (note.principal_barrier || '—') + '%'],
+    );
+  } else if (note.note_type === 'growth') {
+    rows.push(
+      ['Participation', (note.participation_rate || '—') + '%'],
+      ['Downside Buffer', (note.barrier_level_other || '—') + '%'],
+    );
+  } else if (note.note_type === 'digital') {
+    rows.push(
+      ['Digital Return', (note.digital_return || '—') + '%'],
+      ['Trigger', 'Index ≥ ' + (note.digital_threshold || 0) + '%'],
+      ['Downside Buffer', (note.barrier_level_other || '—') + '%'],
+    );
+  } else if (note.note_type === 'principal') {
+    rows.push(
+      ['Year 1 Coupon', (note.pp_coupon || '—') + '% (if called)'],
+      ['Full Term', (note.pp_full_term || '—') + ' Years'],
+      ['Protection', (note.protection_level || 100) + '% of principal'],
+      ['Upside (Path B)', '100% participation'],
+    );
+  }
+
+  return rows.filter(Boolean).map(([label, val]) => `
+    <div class="note-meta-item">
+      <span class="note-meta-label">${label}</span>
+      <span class="note-meta-val">${val}</span>
+    </div>`).join('');
+}
+
+// ── INTEREST MODAL ────────────────────────────────────────────
+function openModal(noteId, noteTitle, minInvestment) {
+  document.getElementById('modal-note-id').value   = noteId;
+  document.getElementById('modal-note-name').textContent = noteTitle;
+  document.getElementById('modal-amount').value    = '';
+  document.getElementById('modal-amount').min      = minInvestment;
+  document.getElementById('modal-message').value   = '';
+  document.getElementById('modal-msg').textContent = '';
+  document.getElementById('modal-min-hint').textContent = 'Minimum investment: $' + Number(minInvestment).toLocaleString();
+  document.getElementById('modal-overlay').classList.add('show');
+  setTimeout(() => document.getElementById('modal-amount').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+async function submitInterest() {
+  const noteId  = document.getElementById('modal-note-id').value;
+  const amount  = parseFloat(document.getElementById('modal-amount').value);
+  const message = document.getElementById('modal-message').value.trim();
+  const msgEl   = document.getElementById('modal-msg');
+
+  if (!amount || amount <= 0) {
+    msgEl.style.color = 'var(--red)'; msgEl.textContent = 'Please enter a valid investment amount.'; return;
+  }
+
+  msgEl.style.color = 'var(--gray-400)'; msgEl.textContent = 'Submitting...';
+
+  const { error } = await sb.from('submissions').insert({
+    client_id:      currentUser.id,
+    note_id:        noteId,
+    amount,
+    client_message: message || null,
+    status:         'pending',
+  });
+
+  if (error) {
+    if (error.code === '23505') {
+      msgEl.style.color = 'var(--amber)'; msgEl.textContent = 'You have already submitted interest in this note.';
+    } else {
+      msgEl.style.color = 'var(--red)'; msgEl.textContent = 'Error: ' + error.message;
+    }
+    return;
+  }
+
+  msgEl.style.color = 'var(--green)';
+  msgEl.textContent = '✓ Submitted! Your advisor will be in touch shortly.';
+  setTimeout(() => { closeModal(); loadNotes(); loadSubmissions(); }, 1800);
+}
+
+// ── MY SUBMISSIONS ────────────────────────────────────────────
+async function loadSubmissions() {
+  const { data } = await sb.from('submissions')
+    .select('*, notes(title, note_type, underlying, term)')
+    .eq('client_id', currentUser.id)
+    .order('created_at', { ascending: false });
+
+  const container = document.getElementById('submissions-container');
+  if (!data?.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">📬</div><div>No submissions yet. Browse available notes and express interest to get started.</div></div>';
+    return;
+  }
+
+  const typeLabels = { income:'💰 Income', growth:'📈 Growth', digital:'🎯 Digital', principal:'🛡 Principal' };
+
+  container.innerHTML = data.map(s => `
+    <div class="sub-card">
+      <div class="sub-card-header">
+        <div>
+          <div class="sub-note-title">${s.notes?.title || '—'}</div>
+          <div class="sub-meta">${typeLabels[s.notes?.note_type] || ''} · ${s.notes?.underlying || ''} · ${s.notes?.term || ''}</div>
+        </div>
+        <span class="status-badge status-${s.status}">${s.status}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="sub-amount">$${Number(s.amount).toLocaleString()}</div>
+          <div class="sub-meta">Submitted ${new Date(s.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}</div>
+          ${s.client_message ? `<div class="sub-meta" style="margin-top:4px;font-style:italic;">"${s.client_message}"</div>` : ''}
+        </div>
+        ${s.status === 'confirmed'
+          ? `<div style="font-size:0.72rem;color:var(--green);font-weight:700;">✓ Confirmed by advisor</div>`
+          : s.status === 'declined'
+          ? `<div style="font-size:0.72rem;color:var(--red);font-weight:700;">Not proceeding</div>`
+          : ''
+        }
+      </div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>

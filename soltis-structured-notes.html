@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Soltis Investment Advisors – Structured Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --navy: #0a1f3c;
+    --navy-light: #122a50;
+    --gold: #b8973a;
+    --gold-light: #d4b05a;
+    --gold-pale: #f5edd8;
+    --white: #ffffff;
+    --offwhite: #f8f7f4;
+    --gray-100: #f0ede8;
+    --gray-200: #ddd9d2;
+    --gray-400: #9c9890;
+    --gray-700: #4a4743;
+    --text: #1a1714;
+    --radius: 10px;
+    --shadow: 0 2px 16px rgba(10,31,60,0.10);
+    --shadow-lg: 0 4px 32px rgba(10,31,60,0.16);
+    --green: #1a6b3a;
+    --green-pale: #e8f5ee;
+    --red: #8b1a1a;
+    --red-pale: #f5e8e8;
+    --blue-pale: #e8eef8;
+  }
+ 
+  html, body {
+    font-family: 'Lato', sans-serif;
+    background: var(--offwhite);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+ 
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+  }
+  #login-screen .logo-area { text-align: center; margin-bottom: 2.5rem; }
+  #login-screen .logo-wordmark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem; font-weight: 600;
+    color: var(--gold-light); letter-spacing: 0.05em; display: block;
+  }
+  #login-screen .logo-sub {
+    font-size: 0.7rem; font-weight: 300;
+    color: rgba(255,255,255,0.5); letter-spacing: 0.25em;
+    text-transform: uppercase; display: block; margin-top: 4px;
+  }
+  #login-screen .divider { width: 48px; height: 1px; background: var(--gold); margin: 1rem auto; opacity: 0.6; }
+  .login-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(184,151,58,0.25);
+    border-radius: var(--radius);
+    padding: 2rem 1.75rem;
+    width: 100%; max-width: 360px;
+  }
+  .login-card h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 500; color: var(--white); margin-bottom: 0.3rem; }
+  .login-card p { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-bottom: 1.5rem; font-weight: 300; }
+  .login-card label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 6px; }
+  .login-card input[type="password"] {
+    width: 100%; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 6px;
+    padding: 0.75rem 1rem; font-size: 1rem; color: var(--white);
+    font-family: 'Lato', sans-serif; outline: none; transition: border-color 0.2s; margin-bottom: 1.25rem;
+  }
+  .login-card input[type="password"]:focus { border-color: var(--gold); }
+  .btn-gold {
+    width: 100%; background: var(--gold); color: var(--navy); border: none;
+    border-radius: 6px; padding: 0.85rem 1rem; font-family: 'Lato', sans-serif;
+    font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+  .login-error { color: #f4a0a0; font-size: 0.78rem; margin-top: 0.75rem; text-align: center; display: none; }
+ 
+  /* ── APP SHELL ── */
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+ 
+  .app-header {
+    background: var(--navy); padding: 1rem 1.25rem 0.85rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .header-logo { display: flex; align-items: center; gap: 10px; }
+  .header-emblem {
+    width: 34px; height: 34px; border: 1.5px solid var(--gold);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .header-emblem svg { width: 18px; height: 18px; }
+  .header-wordmark { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; color: var(--gold-light); letter-spacing: 0.04em; line-height: 1; }
+  .header-sub { font-size: 0.6rem; font-weight: 300; color: rgba(255,255,255,0.4); letter-spacing: 0.18em; text-transform: uppercase; display: block; margin-top: 1px; }
+  .header-badge { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(184,151,58,0.18); color: var(--gold-light); border: 1px solid rgba(184,151,58,0.35); border-radius: 20px; padding: 3px 10px; }
+  .gold-bar { height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold)); }
+  .app-body { flex: 1; padding: 1.25rem; max-width: 520px; margin: 0 auto; width: 100%; }
+
+  .section-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 0.6rem; }
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+  .type-btn { background: var(--white); border: 1.5px solid var(--gray-200); border-radius: 8px; padding: 0.85rem 0.5rem 0.7rem; text-align: center; cursor: pointer; transition: all 0.18s; font-family: 'Lato', sans-serif; }
+  .type-btn .type-icon { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+  .type-btn .type-name { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gray-700); display: block; }
+  .type-btn .type-desc { font-size: 0.65rem; color: var(--gray-400); display: block; margin-top: 2px; font-weight: 300; }
+  .type-btn.active { background: var(--navy); border-color: var(--navy); }
+  .type-btn.active .type-name { color: var(--gold-light); }
+  .type-btn.active .type-desc { color: rgba(255,255,255,0.45); }
+
+  .card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+  .card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 600; color: var(--navy); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .card-title-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 5px; }
+  .field input, .field select { width: 100%; background: var(--offwhite); border: 1px solid var(--gray-200); border-radius: 6px; padding: 0.65rem 0.85rem; font-family: 'Lato', sans-serif; font-size: 0.9rem; color: var(--text); outline: none; transition: border-color 0.18s, background 0.18s; appearance: none; -webkit-appearance: none; }
+  .field input:focus, .field select:focus { border-color: var(--navy); background: var(--white); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field-hint { font-size: 0.67rem; color: var(--gray-400); margin-top: 4px; font-weight: 300; }
+
+  .barrier-visual { background: linear-gradient(180deg, var(--green-pale) 0%, var(--gold-pale) 50%, var(--red-pale) 100%); border: 1px solid var(--gray-200); border-radius: 8px; padding: 0.85rem 1rem; margin-top: 0.75rem; font-size: 0.75rem; }
+  .barrier-row { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; }
+  .barrier-label { color: var(--gray-700); font-weight: 400; }
+  .barrier-val { font-weight: 700; color: var(--navy); }
+
+  .mini-tabs { display: flex; gap: 0; background: var(--gray-100); border-radius: 6px; padding: 3px; margin-bottom: 0.85rem; }
+  .mini-tab { flex: 1; background: none; border: none; border-radius: 4px; padding: 0.4rem 0.5rem; font-family: 'Lato', sans-serif; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray-400); cursor: pointer; transition: all 0.15s; }
+  .mini-tab.active { background: var(--white); color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  .btn-generate { width: 100%; background: var(--navy); color: var(--white); border: none; border-radius: 8px; padding: 1rem; font-family: 'Lato', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: background 0.18s; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-generate:hover { background: var(--navy-light); }
+  .btn-generate svg { width: 16px; height: 16px; }
+
+  #chart-section { display: none; }
+  .chart-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 8px; }
+  .chart-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--navy); }
+  .chart-subtitle { font-size: 0.72rem; color: var(--gray-400); margin-top: 2px; }
+
+  .action-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .btn-action { flex: 1; min-width: 100px; background: var(--white); border: 1.5px solid var(--gray-200); border-radius: 7px; padding: 0.6rem 0.5rem; font-family: 'Lato', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.15s; }
+  .btn-action:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .btn-action svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .chart-tabs { display: flex; gap: 0; background: var(--gray-100); border-radius: 7px; padding: 3px; margin-bottom: 1rem; }
+  .chart-tab { flex: 1; background: none; border: none; border-radius: 5px; padding: 0.45rem; font-family: 'Lato', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray-400); cursor: pointer; transition: all 0.15s; }
+  .chart-tab.active { background: var(--white); color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .chart-wrap { position: relative; width: 100%; height: 280px; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1rem; }
+  .stat-card { background: var(--offwhite); border-radius: 8px; padding: 0.75rem; }
+  .stat-label { font-size: 0.63rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 3px; }
+  .stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; color: var(--navy); }
+  .stat-val.positive { color: var(--green); }
+  .stat-val.negative { color: var(--red); }
+
+  .disclaimer { background: var(--blue-pale); border-left: 3px solid var(--navy); border-radius: 0 6px 6px 0; padding: 0.85rem 1rem; margin-top: 1rem; font-size: 0.67rem; color: var(--gray-700); line-height: 1.6; font-weight: 300; }
+  .disclaimer strong { font-weight: 700; color: var(--navy); }
+
+  .app-footer { background: var(--navy); padding: 1.25rem; text-align: center; margin-top: 2rem; }
+  .footer-wordmark { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 500; color: var(--gold); letter-spacing: 0.06em; display: block; margin-bottom: 4px; }
+  .footer-copy { font-size: 0.63rem; color: rgba(255,255,255,0.3); font-weight: 300; letter-spacing: 0.06em; }
+
+  .type-fields { display: none; }
+  .type-fields.visible { display: block; }
+  .select-wrap { position: relative; }
+  .select-wrap::after { content: ''; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--gray-400); pointer-events: none; }
+
+  /* ── INCOME GAUGE LAYOUT ── */
+  .income-gauge-layout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+  }
+  .income-gauge-col {
+    flex-shrink: 0;
+    width: 88px;
+  }
+  .income-table-col {
+    flex: 1;
+    min-width: 0;
+  }
+  .gauge-section-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 6px;
+  }
+  .income-coupon-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.72rem;
+    background: var(--white);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+  }
+  .income-coupon-table thead tr {
+    background: var(--navy);
+  }
+  .income-coupon-table thead th {
+    padding: 6px 7px;
+    text-align: left;
+    color: var(--gold-light);
+    font-weight: 700;
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .income-coupon-table thead th:last-child { text-align: right; }
+  .income-coupon-table tbody td {
+    padding: 6px 7px;
+    font-size: 0.71rem;
+    color: var(--text);
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .income-coupon-table tbody tr:last-child td { border-bottom: none; }
+  .income-coupon-table .td-right { text-align: right; }
+  .income-coupon-table .td-total td { background: var(--navy); color: var(--gold-light); font-weight: 700; font-size: 0.68rem; }
+
+  /* zone badge chips */
+  .zone-chip {
+    display: inline-block;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .zone-green  { background: #d4f0e0; color: #1a6b3a; }
+  .zone-amber  { background: #fef3d7; color: #7a5a10; }
+  .zone-red    { background: #fde8e8; color: #8b1a1a; }
+
+  /* ── PRINT STYLES ── */
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+    /* Hide everything except the print view */
+    body > *:not(#print-view) { display: none !important; }
+    #print-view { display: block !important; }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    #print-view {
+      width: 210mm;
+      font-family: 'Lato', Arial, sans-serif;
+      color: #1a1714;
+      background: #fff;
+    }
+
+    /* Page breaks */
+    .print-page {
+      width: 210mm;
+      min-height: 297mm;
+      position: relative;
+      page-break-after: always;
+      overflow: hidden;
+    }
+    .print-page:last-child { page-break-after: avoid; }
+
+    /* Header */
+    .ph-header {
+      background: #0a1f3c !important;
+      padding: 10mm 14mm 8mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ph-gold-bar { height: 2px; background: linear-gradient(90deg, #b8973a, #d4b05a, #b8973a) !important; }
+    .ph-wordmark { font-size: 16pt; font-weight: 700; color: #d4b05a !important; letter-spacing: 0.06em; }
+    .ph-sub { font-size: 7pt; color: rgba(255,255,255,0.5) !important; letter-spacing: 0.2em; text-transform: uppercase; display: block; margin-top: 2px; }
+    .ph-badge { font-size: 6pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; background: rgba(184,151,58,0.2) !important; color: #d4b05a !important; border: 1px solid rgba(184,151,58,0.4) !important; border-radius: 12px; padding: 3px 10px; }
+    .ph-date { font-size: 6.5pt; color: rgba(255,255,255,0.4) !important; text-align: right; }
+
+    /* Hero title band */
+    .ph-hero {
+      background: #0e1e38 !important;
+      padding: 6mm 14mm 5mm;
+      border-bottom: 1px solid rgba(184,151,58,0.3);
+    }
+    .ph-hero-title { font-size: 18pt; font-weight: 700; color: #d4b05a !important; margin-bottom: 2mm; }
+    .ph-hero-sub { font-size: 9pt; color: rgba(255,255,255,0.6) !important; }
+    .ph-hero-note { font-size: 6pt; color: rgba(255,255,255,0.3) !important; margin-top: 2mm; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* Body padding */
+    .ph-body { padding: 6mm 14mm; }
+
+    /* Section label */
+    .ph-section {
+      display: flex; align-items: center; gap: 4mm;
+      margin: 5mm 0 3mm;
+    }
+    .ph-section-bar { width: 3px; height: 12px; background: #b8973a !important; border-radius: 2px; flex-shrink: 0; }
+    .ph-section-text { font-size: 7pt; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #0a1f3c !important; }
+    .ph-section-rule { flex: 1; height: 1px; background: #e8e4de !important; }
+
+    /* Terms box */
+    .ph-terms {
+      border: 1px solid #ddd9d2 !important;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 4mm;
+    }
+    .ph-terms-header {
+      background: #0a1f3c !important;
+      padding: 3mm 4mm;
+      font-size: 7pt; font-weight: 700; color: #d4b05a !important; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .ph-terms-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 2.5mm 4mm;
+      font-size: 8pt;
+      border-bottom: 1px solid #f0ede8 !important;
+    }
+    .ph-terms-row:last-child { border-bottom: none; }
+    .ph-terms-row:nth-child(odd) { background: #f8f7f4 !important; }
+    .ph-terms-label { color: #9c9890 !important; font-weight: 400; }
+    .ph-terms-val { color: #0a1f3c !important; font-weight: 700; }
+
+    /* Chart image */
+    .ph-chart-wrap {
+      border: 1px solid #ddd9d2 !important;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 3mm;
+    }
+    .ph-chart-label {
+      background: #f0ede8 !important;
+      padding: 2mm 4mm;
+      font-size: 6.5pt; font-weight: 700; color: #4a4743 !important; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .ph-chart-img { width: 100%; display: block; }
+
+    /* Zone bands (income) */
+    .ph-zone {
+      display: flex; align-items: stretch;
+      border-radius: 5px; overflow: hidden;
+      margin-bottom: 2mm;
+      border: 1px solid transparent;
+    }
+    .ph-zone-bar { width: 4px; flex-shrink: 0; }
+    .ph-zone-body { padding: 3mm 4mm; flex: 1; }
+    .ph-zone-title { font-size: 8pt; font-weight: 700; margin-bottom: 1mm; }
+    .ph-zone-desc { font-size: 6.5pt; }
+    .ph-zone-green { background: #e8f5ee !important; border-color: #a8d5bc !important; }
+    .ph-zone-green .ph-zone-bar { background: #1a6b3a !important; }
+    .ph-zone-green .ph-zone-title { color: #1a6b3a !important; }
+    .ph-zone-green .ph-zone-desc { color: #2e7d52 !important; }
+    .ph-zone-amber { background: #fef9ec !important; border-color: #e8c96a !important; }
+    .ph-zone-amber .ph-zone-bar { background: #b8973a !important; }
+    .ph-zone-amber .ph-zone-title { color: #7a5a10 !important; }
+    .ph-zone-amber .ph-zone-desc { color: #9c7520 !important; }
+    .ph-zone-red { background: #fdf0f0 !important; border-color: #e8b4b4 !important; }
+    .ph-zone-red .ph-zone-bar { background: #c0392b !important; }
+    .ph-zone-red .ph-zone-title { color: #8b1a1a !important; }
+    .ph-zone-red .ph-zone-desc { color: #a02020 !important; }
+
+    /* Path banners (principal) */
+    .ph-path-banner {
+      display: flex; align-items: stretch;
+      border-radius: 5px; overflow: hidden; margin-bottom: 2mm;
+    }
+    .ph-path-banner-bar { width: 4px; flex-shrink: 0; }
+    .ph-path-banner-body { padding: 3mm 4mm; flex: 1; font-size: 7.5pt; font-weight: 700; }
+    .ph-path-a { background: #e8f5ee !important; }
+    .ph-path-a .ph-path-banner-bar { background: #1a6b3a !important; }
+    .ph-path-a .ph-path-banner-body { color: #1a6b3a !important; }
+    .ph-path-b { background: #e8eef8 !important; }
+    .ph-path-b .ph-path-banner-bar { background: #2254b5 !important; }
+    .ph-path-b .ph-path-banner-body { color: #2254b5 !important; }
+
+    /* Scenario table */
+    .ph-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin-bottom: 4mm; }
+    .ph-table thead tr { background: #0a1f3c !important; }
+    .ph-table thead th { padding: 2.5mm 3mm; color: #d4b05a !important; font-weight: 700; font-size: 6.5pt; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
+    .ph-table thead th:not(:first-child) { text-align: right; }
+    .ph-table tbody td { padding: 2mm 3mm; border-bottom: 1px solid #f0ede8 !important; }
+    .ph-table tbody td:not(:first-child) { text-align: right; font-weight: 700; }
+    .ph-table tbody tr:nth-child(even) { background: #f8f7f4 !important; }
+    .ph-table tfoot tr { background: #0a1f3c !important; }
+    .ph-table tfoot td { padding: 2.5mm 3mm; color: #d4b05a !important; font-weight: 700; font-size: 7pt; }
+
+    /* Disclosure box */
+    .ph-disc {
+      background: #e8eef8 !important;
+      border-left: 3px solid #0a1f3c !important;
+      border-radius: 0 5px 5px 0;
+      padding: 4mm 4mm 4mm 5mm;
+      margin-top: 4mm;
+    }
+    .ph-disc-title { font-size: 7pt; font-weight: 700; color: #0a1f3c !important; margin-bottom: 2mm; }
+    .ph-disc-body { font-size: 6pt; color: #4a4743 !important; line-height: 1.6; font-weight: 300; }
+
+    /* Footer */
+    .ph-footer {
+      background: #0a1f3c !important;
+      padding: 4mm 14mm;
+      text-align: center;
+      position: absolute; bottom: 0; left: 0; right: 0;
+    }
+    .ph-footer-text { font-size: 6.5pt; color: #d4b05a !important; letter-spacing: 0.08em; }
+
+    /* Two-col layout for principal charts */
+    .ph-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+
+    /* Coupon summary pill */
+    .ph-coupon-pill {
+      background: #f0ede8 !important;
+      border-radius: 5px; padding: 3mm 4mm; margin-bottom: 3mm;
+      font-size: 8pt; font-weight: 700; color: #0a1f3c !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen">
+  <div class="logo-area">
+    <span class="logo-wordmark">SOLTIS</span>
+    <div class="divider"></div>
+    <span class="logo-sub">Investment Advisors</span>
+  </div>
+  <div class="login-card">
+    <h2>Structured Notes Portal</h2>
+    <p>This tool is for clients and prospects of Soltis Investment Advisors.</p>
+    <label for="pw-input">Access Code</label>
+    <input type="password" id="pw-input" placeholder="Enter access code" autocomplete="off">
+    <button class="btn-gold" onclick="checkPassword()">Access Portal</button>
+    <div class="login-error" id="login-error">Incorrect access code. Please try again.</div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="header-emblem">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="10,2 18,7 18,13 10,18 2,13 2,7" stroke="#b8973a" stroke-width="1.5" fill="none"/>
+          <polygon points="10,5 15,8 15,12 10,15 5,12 5,8" stroke="#b8973a" stroke-width="0.8" fill="none" opacity="0.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-wordmark">SOLTIS</div>
+        <span class="header-sub">Investment Advisors</span>
+      </div>
+    </div>
+    <div class="header-badge">Structured Notes</div>
+  </header>
+  <div class="gold-bar"></div>
+
+  <main class="app-body">
+
+    <div class="section-label">Select Note Type</div>
+    <div class="type-grid">
+      <button class="type-btn active" onclick="setType('income', this)">
+        <span class="type-icon">💰</span>
+        <span class="type-name">Income</span>
+        <span class="type-desc">Coupon + barrier</span>
+      </button>
+      <button class="type-btn" onclick="setType('growth', this)">
+        <span class="type-icon">📈</span>
+        <span class="type-name">Growth</span>
+        <span class="type-desc">Participation, uncapped</span>
+      </button>
+      <button class="type-btn" onclick="setType('digital', this)">
+        <span class="type-icon">🎯</span>
+        <span class="type-name">Digital</span>
+        <span class="type-desc">Binary return</span>
+      </button>
+      <button class="type-btn" onclick="setType('principal', this)">
+        <span class="type-icon">🛡️</span>
+        <span class="type-name">Principal Protection</span>
+        <span class="type-desc">Capital guaranteed</span>
+      </button>
+    </div>
+
+    <!-- Core Terms -->
+    <div class="card">
+      <div class="card-title"><span class="card-title-dot"></span>Note Terms</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Underlying Type</label>
+          <div class="select-wrap">
+            <select id="underlyingType" onchange="toggleUnderlyingMode()">
+              <option value="single">Single Index</option>
+              <option value="basket">Equal-Weight Basket</option>
+              <option value="worstof">Worst-of Basket</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="term-field">
+          <label>Term Length</label>
+          <div class="select-wrap">
+            <select id="term">
+              <option>13 Months</option>
+              <option selected>2 Years</option>
+              <option>3 Years</option>
+              <option>4 Years</option>
+              <option>5 Years</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="single-mode" class="field">
+        <label>Underlying Index</label>
+        <div class="select-wrap">
+          <select id="underlying">
+            <option>S&amp;P 500</option>
+            <option>Nasdaq-100</option>
+            <option>Russell 2000</option>
+            <option>MSCI EAFE</option>
+            <option>Dow Jones</option>
+            <option>Custom</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="basket-mode" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <label style="font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-400); margin:0;">Basket Securities</label>
+          <button onclick="addBasketItem()" style="background:none; border:1px solid var(--gold); border-radius:5px; padding:2px 10px; font-size:0.68rem; font-weight:700; color:var(--gold); cursor:pointer; letter-spacing:0.06em;">+ Add</button>
+        </div>
+        <div id="basket-items" style="display:flex; flex-direction:column; gap:7px;"></div>
+        <div id="basket-mode-label" style="font-size:0.67rem; color:var(--gray-400); margin-top:8px; font-weight:300;"></div>
+      </div>
+
+      <!-- Income barrier tabs -->
+      <div id="barrier-section-income" style="display:block;">
+        <div class="mini-tabs" id="barrier-tabs">
+          <button class="mini-tab active" onclick="switchBarrierTab('coupon', this)">Coupon Barrier</button>
+          <button class="mini-tab" onclick="switchBarrierTab('principal', this)">Principal Barrier</button>
+        </div>
+        <div id="barrier-tab-coupon">
+          <div class="field-row">
+            <div class="field">
+              <label>Barrier Type</label>
+              <div class="select-wrap">
+                <select id="couponBarrierType" onchange="updateBarrierVisual()">
+                  <option value="barrier">Barrier (hard, cliff)</option>
+                  <option value="buffer">Buffer (soft, % absorbed)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Coupon Barrier Level</label>
+              <input type="number" id="couponBarrierLevel" value="20" min="5" max="70" step="5" onchange="updateBarrierVisual()">
+              <div class="field-hint">Coupons pause if index drops below</div>
+            </div>
+          </div>
+        </div>
+        <div id="barrier-tab-principal" style="display:none;">
+          <div class="field-row">
+            <div class="field">
+              <label>Barrier Type</label>
+              <div class="select-wrap">
+                <select id="barrierType" onchange="updateBarrierVisual()">
+                  <option value="barrier">Barrier (hard, cliff)</option>
+                  <option value="buffer">Buffer (soft, % absorbed)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Principal Barrier Level</label>
+              <input type="number" id="barrierLevel" value="30" min="5" max="70" step="5" onchange="updateBarrierVisual()">
+              <div class="field-hint">Principal at risk only below this</div>
+            </div>
+          </div>
+        </div>
+        <div class="barrier-visual" id="barrier-visual-income">
+          <div class="barrier-row"><span class="barrier-label">💰 Coupons paid</span><span class="barrier-val" id="bv-coupon-zone">Index above -20%</span></div>
+          <div class="barrier-row"><span class="barrier-label">⏸ Coupons paused</span><span class="barrier-val" id="bv-coupon-pause">Index below -20%</span></div>
+          <div class="barrier-row" style="margin-top:4px; border-top:1px solid rgba(0,0,0,0.06); padding-top:4px;"><span class="barrier-label">🛡 Principal protected</span><span class="barrier-val" id="bv-principal-zone">Index above -30%</span></div>
+          <div class="barrier-row"><span class="barrier-label">📉 Principal at risk</span><span class="barrier-val" id="bv-principal-loss">Index below -30%</span></div>
+        </div>
+      </div>
+
+      <!-- Plain barrier for non-income -->
+      <div id="barrier-section-other" style="display:none;">
+        <div class="field-row">
+          <div class="field">
+            <label>Barrier Type</label>
+            <div class="select-wrap">
+              <select id="barrierTypeOther" onchange="updateBarrierVisual()">
+                <option value="buffer">Buffer (soft, % absorbed)</option>
+                <option value="barrier">Barrier (hard, cliff)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Barrier Level</label>
+            <input type="number" id="barrierLevelOther" value="20" min="5" max="50" step="5" onchange="updateBarrierVisual()">
+            <div class="field-hint">% protection from downside</div>
+          </div>
+        </div>
+        <div class="barrier-visual" id="barrier-visual-other">
+          <div class="barrier-row"><span class="barrier-label">📈 Upside zone</span><span class="barrier-val">Above 0%</span></div>
+          <div class="barrier-row"><span class="barrier-label">🟡 Buffer zone</span><span class="barrier-val" id="bv-zone">0% to -20%</span></div>
+          <div class="barrier-row"><span class="barrier-label">📉 Loss zone</span><span class="barrier-val" id="bv-loss">Below -20%</span></div>
+        </div>
+      </div>
+
+      <!-- Income fields -->
+      <div class="type-fields visible" id="fields-income">
+        <div style="height:1px; background:var(--gray-100); margin: 1rem 0;"></div>
+        <div class="field-row">
+          <div class="field">
+            <label>Annual Coupon Rate</label>
+            <input type="number" id="coupon" value="10.00" step="0.25" min="0">
+            <div class="field-hint">% per year</div>
+          </div>
+          <div class="field">
+            <label>Coupon Frequency</label>
+            <div class="select-wrap">
+              <select id="couponFreq">
+                <option>Monthly</option>
+                <option selected>Quarterly</option>
+                <option>Annual</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Coupon Type</label>
+          <div class="select-wrap">
+            <select id="couponType">
+              <option>Unconditional (always paid)</option>
+              <option>Conditional on barrier</option>
+              <option selected>Memory coupon</option>
+            </select>
+          </div>
+        </div>
+        <div style="height:1px; background:var(--gray-100); margin: 1rem 0;"></div>
+        <div style="font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-400); margin-bottom:0.6rem;">Call Feature</div>
+        <div class="field-row">
+          <div class="field">
+            <label>First Call Date</label>
+            <div class="select-wrap">
+              <select id="callStart">
+                <option value="6">Month 6</option>
+                <option value="3">Month 3</option>
+                <option value="12">Month 12</option>
+              </select>
+            </div>
+            <div class="field-hint">Earliest possible call</div>
+          </div>
+          <div class="field">
+            <label>Call Frequency</label>
+            <div class="select-wrap">
+              <select id="callFreq">
+                <option value="3">Quarterly</option>
+                <option value="1">Monthly</option>
+                <option value="6">Semi-annual</option>
+              </select>
+            </div>
+            <div class="field-hint">Assessed if index is up</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Growth fields -->
+      <div class="type-fields" id="fields-growth">
+        <div style="height:1px; background:var(--gray-100); margin: 1rem 0;"></div>
+        <div class="field">
+          <label>Participation Rate</label>
+          <input type="number" id="participation" value="100" step="5" min="50">
+          <div class="field-hint">% of index upside captured — uncapped</div>
+        </div>
+      </div>
+
+      <!-- Digital fields -->
+      <div class="type-fields" id="fields-digital">
+        <div style="height:1px; background:var(--gray-100); margin: 1rem 0;"></div>
+        <div class="field-row">
+          <div class="field">
+            <label>Digital Threshold</label>
+            <input type="number" id="digitalThreshold" value="0" step="1">
+            <div class="field-hint">Index must be at/above this %</div>
+          </div>
+          <div class="field">
+            <label>Digital Return</label>
+            <input type="number" id="digitalReturn" value="25" step="2.5" min="0">
+            <div class="field-hint">Fixed payout if triggered</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Principal Protection fields -->
+      <div class="type-fields" id="fields-principal">
+        <div style="height:1px; background:var(--gray-100); margin: 1rem 0;"></div>
+        <div style="font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-400); margin-bottom:0.6rem;">Year 1 Assessment</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Year 1 Coupon</label>
+            <input type="number" id="ppCoupon" value="8" step="0.25" min="0">
+            <div class="field-hint">% paid if called at Year 1</div>
+          </div>
+          <div class="field">
+            <label>Call Trigger</label>
+            <div class="select-wrap">
+              <select id="ppCallTrigger">
+                <option value="0">Index flat or up (≥ 0%)</option>
+                <option value="5">Index up ≥ 5%</option>
+                <option value="10">Index up ≥ 10%</option>
+              </select>
+            </div>
+            <div class="field-hint">Index threshold to call at Yr 1</div>
+          </div>
+        </div>
+        <div style="height:1px; background:var(--gray-100); margin: 1rem 0;"></div>
+        <div style="font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-400); margin-bottom:0.6rem;">Path B — Extended Term</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Full Term</label>
+            <div class="select-wrap">
+              <select id="ppFullTerm">
+                <option value="3">3 Years</option>
+                <option value="4">4 Years</option>
+                <option value="5" selected>5 Years</option>
+              </select>
+            </div>
+            <div class="field-hint">Note extends to this if not called</div>
+          </div>
+          <div class="field">
+            <label>Protection Level</label>
+            <input type="number" id="protectionLevel" value="100" step="5" min="80" max="100">
+            <div class="field-hint">% of principal guaranteed</div>
+          </div>
+        </div>
+        <div class="barrier-visual" style="margin-top:0.25rem;">
+          <div class="barrier-row"><span class="barrier-label">📅 Year 1 assessment</span><span class="barrier-val">Index ≥ call trigger → called</span></div>
+          <div class="barrier-row"><span class="barrier-label">🔄 If not called</span><span class="barrier-val">Extends · 100% participation · 100% protection</span></div>
+        </div>
+      </div>
+
+    </div><!-- /card -->
+
+    <button class="btn-generate" onclick="generateCharts()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Generate Payoff Illustration
+    </button>
+
+    <!-- Chart section -->
+    <div id="chart-section">
+      <div class="card" id="chart-card">
+        <div class="chart-header">
+          <div class="chart-title-block">
+            <div class="chart-title" id="chart-title-text">Income Note Illustration</div>
+            <div class="chart-subtitle" id="chart-subtitle-text">S&amp;P 500 · 2 Years · 20% Buffer</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-action" onclick="exportPDF()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            Save PDF
+          </button>
+          <button class="btn-action" onclick="showEmailModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email to Client
+          </button>
+        </div>
+
+        <!-- Standard payoff chart (non-income types) -->
+        <div id="payoff-chart-wrap">
+          <div class="chart-wrap">
+            <canvas id="payoffChart" role="img" aria-label="Structured note payoff diagram"></canvas>
+          </div>
+          <div style="display:flex; gap:16px; margin-top:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:var(--gray-700);">
+              <div style="width:22px; height:3px; background:#0a1f3c; border-radius:2px;"></div>Note Return
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:var(--gray-700);">
+              <div style="width:22px; height:0; border-top:2px dashed #b8973a;"></div>Index Return (1:1)
+            </div>
+            <div style="font-size:0.67rem; color:var(--gray-400); font-weight:300; margin-left:auto; align-self:center;">Hover chart to compare</div>
+          </div>
+        </div>
+
+        <!-- ── INCOME GAUGE + TABLE (replaces Chart.js line chart) ── -->
+        <div id="income-gauge-wrap" style="display:none;">
+          <div class="income-gauge-layout">
+            <!-- Left: SVG vertical gauge -->
+            <div class="income-gauge-col">
+              <div class="gauge-section-label">Index Level</div>
+              <div id="income-gauge-svg"></div>
+              <div id="income-gauge-legend" style="margin-top:8px;"></div>
+            </div>
+            <!-- Right: coupon payment table -->
+            <div class="income-table-col">
+              <div class="gauge-section-label">Coupon Schedule</div>
+              <div id="income-coupon-table-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PRINCIPAL PROTECTION TWO-PATH CHARTS ── -->
+        <div id="principal-charts-wrap" style="display:none;">
+
+          <!-- Two-path timeline SVG -->
+          <div id="pp-timeline-wrap" style="margin-bottom:1.25rem;">
+            <div class="gauge-section-label" style="margin-bottom:8px;">How This Note Works</div>
+            <div id="pp-timeline-svg"></div>
+          </div>
+
+          <!-- Path A -->
+          <div style="margin-bottom:1rem;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+              <div style="background:#1a6b3a; color:#fff; border-radius:5px; padding:3px 9px; font-size:0.65rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">Path A</div>
+              <div style="font-family:'Cormorant Garamond',serif; font-size:1rem; font-weight:600; color:var(--navy);">Called at Year 1 — Index Up</div>
+            </div>
+            <div style="background:var(--green-pale); border:1px solid #b6dfc8; border-radius:8px; padding:0.85rem 1rem; margin-bottom:8px; font-size:0.78rem; color:var(--gray-700); line-height:1.6;">
+              If the index is at or above the call trigger on the 12-month observation date, the note is called. You receive <strong>100% of principal</strong> plus the <strong id="pp-path-a-coupon-label">Year 1 coupon</strong>. The note terminates.
+            </div>
+            <div class="chart-wrap" style="height:220px;">
+              <canvas id="ppChartA"></canvas>
+            </div>
+            <div style="display:flex; gap:14px; margin-top:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:var(--gray-700);">
+                <div style="width:18px; height:3px; background:#1a6b3a; border-radius:2px;"></div>Note return (called)
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:var(--gray-700);">
+                <div style="width:18px; height:0; border-top:2px dashed #b8973a;"></div>Index return (1:1)
+              </div>
+            </div>
+          </div>
+
+          <!-- Path B -->
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+              <div style="background:#2254b5; color:#fff; border-radius:5px; padding:3px 9px; font-size:0.65rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">Path B</div>
+              <div style="font-family:'Cormorant Garamond',serif; font-size:1rem; font-weight:600; color:var(--navy);">Extended to Maturity — Index Down at Yr 1</div>
+            </div>
+            <div style="background:var(--blue-pale); border:1px solid #b8cef5; border-radius:8px; padding:0.85rem 1rem; margin-bottom:8px; font-size:0.78rem; color:var(--gray-700); line-height:1.6;">
+              If the index is below the call trigger at Year 1, the note extends to full maturity. <strong>100% of principal is protected</strong> regardless of where the index finishes. You also capture <strong>100% of any upside</strong> from the original starting level at maturity. No coupon is paid.
+            </div>
+            <div class="chart-wrap" style="height:220px;">
+              <canvas id="ppChartB"></canvas>
+            </div>
+            <div style="display:flex; gap:14px; margin-top:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:var(--gray-700);">
+                <div style="width:18px; height:3px; background:#2254b5; border-radius:2px;"></div>Note return at maturity
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; font-size:0.7rem; color:var(--gray-700);">
+                <div style="width:18px; height:0; border-top:2px dashed #b8973a;"></div>Index return (1:1)
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <div id="comparison-table-wrap" style="margin-top:1rem; display:none;">
+          <div style="font-size:0.65rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--gray-400); margin-bottom:8px;">Hypothetical Scenario Comparison</div>
+          <div style="overflow-x:auto; border-radius:8px; border:1px solid var(--gray-200);">
+            <table id="comparison-table" style="width:100%; border-collapse:collapse; font-size:0.78rem; background:var(--white);">
+              <thead>
+                <tr style="background:var(--navy);">
+                  <th style="padding:9px 10px; text-align:left; color:var(--gold-light); font-weight:700; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">Scenario</th>
+                  <th style="padding:9px 10px; text-align:right; color:var(--gold-light); font-weight:700; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">Index Return</th>
+                  <th style="padding:9px 10px; text-align:right; color:var(--gold-light); font-weight:700; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">Note Return</th>
+                  <th style="padding:9px 10px; text-align:right; color:var(--gold-light); font-weight:700; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">Advantage</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody"></tbody>
+            </table>
+          </div>
+          <div style="font-size:0.63rem; color:var(--gray-400); margin-top:6px; font-weight:300;">All figures are hypothetical and for illustrative purposes only.</div>
+        </div>
+
+        <!-- Timeline -->
+        <div id="timeline-wrap" style="margin-top:1rem; display:none;">
+          <div style="font-size:0.65rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--gray-400); margin-bottom:10px;">Note Timeline</div>
+          <div id="timeline-diagram"></div>
+        </div>
+
+        <!-- Coupon calendar (monthly tile grid, kept for monthly freq) -->
+        <div id="coupon-calendar-wrap" style="margin-top:1rem; display:none;">
+          <div style="font-size:0.65rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--gray-400); margin-bottom:10px;">Coupon Payment Schedule</div>
+          <div id="coupon-calendar"></div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Important Disclosures:</strong> This illustration is for educational and informational purposes only and does not constitute investment advice, an offer to sell, or a solicitation to buy any security. Structured notes involve significant risks including potential loss of principal (except where principal protection is noted), limited liquidity, credit risk of the issuing institution, and complex payout structures. Past performance is not indicative of future results. Returns shown are hypothetical and based on the terms entered; actual returns will vary. Structured notes are not FDIC insured and are not bank deposits. This material is intended for use by Soltis Investment Advisors and its clients only. Soltis Investment Advisors is a Registered Investment Adviser. Please read all offering documents carefully before investing.
+        </div>
+      </div>
+    </div>
+
+  <!-- ── EMAIL MODAL ── -->
+<div id="email-modal" style="display:none; position:fixed; inset:0; z-index:500; background:rgba(10,31,60,0.55); align-items:center; justify-content:center; padding:1.5rem;">
+  <div style="background:#fff; border-radius:12px; padding:1.75rem; width:100%; max-width:360px; box-shadow:0 8px 40px rgba(10,31,60,0.25);">
+    <div style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:600; color:var(--navy); margin-bottom:0.3rem;">Email to Client</div>
+    <div style="font-size:0.75rem; color:var(--gray-400); margin-bottom:1.25rem; line-height:1.5;">The illustration will download as a file. Your email client will open with a pre-filled message — attach the downloaded file before sending.</div>
+
+    <div style="margin-bottom:0.85rem;">
+      <label style="display:block; font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-400); margin-bottom:5px;">Client Name</label>
+      <input type="text" id="email-client-name" placeholder="e.g. John Smith" style="width:100%; background:var(--offwhite); border:1px solid var(--gray-200); border-radius:6px; padding:0.65rem 0.85rem; font-family:'Lato',sans-serif; font-size:0.9rem; color:var(--text); outline:none;">
+    </div>
+    <div style="margin-bottom:1.25rem;">
+      <label style="display:block; font-size:0.68rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray-400); margin-bottom:5px;">Client Email Address</label>
+      <input type="email" id="email-client-addr" placeholder="client@example.com" style="width:100%; background:var(--offwhite); border:1px solid var(--gray-200); border-radius:6px; padding:0.65rem 0.85rem; font-family:'Lato',sans-serif; font-size:0.9rem; color:var(--text); outline:none;">
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button onclick="hideEmailModal()" style="flex:1; background:var(--gray-100); color:var(--gray-700); border:none; border-radius:7px; padding:0.75rem; font-family:'Lato',sans-serif; font-size:0.78rem; font-weight:700; cursor:pointer; letter-spacing:0.06em;">Cancel</button>
+      <button onclick="sendEmail()" style="flex:2; background:var(--navy); color:#fff; border:none; border-radius:7px; padding:0.75rem; font-family:'Lato',sans-serif; font-size:0.78rem; font-weight:700; cursor:pointer; letter-spacing:0.06em; display:flex; align-items:center; justify-content:center; gap:6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Download &amp; Open Email
+      </button>
+    </div>
+    <div style="font-size:0.63rem; color:var(--gray-400); margin-top:0.85rem; text-align:center; line-height:1.5;">Step 1: File downloads automatically &nbsp;·&nbsp; Step 2: Attach it to the email that opens</div>
+  </div>
+</div>
+
+</main>
+
+  <footer class="app-footer">
+    <span class="footer-wordmark">SOLTIS INVESTMENT ADVISORS</span>
+    <span class="footer-copy">© 2026 · Registered Investment Adviser · soltisadvisors.com</span>
+  </footer>
+</div>
+
+<!-- ── PRINT VIEW (hidden until print) ── -->
+<div id="print-view" style="display:none;"></div>
+
+<script>
+const PASSWORD = '$oltis26';
+let currentType = 'income';
+let payoffChartInstance = null;
+
+function checkPassword() {
+  const val = document.getElementById('pw-input').value;
+  if (val === PASSWORD) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+
+function setType(type, btn) {
+  currentType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.type-fields').forEach(f => f.classList.remove('visible'));
+  document.getElementById('fields-' + type).classList.add('visible');
+  document.getElementById('barrier-section-income').style.display = type === 'income' ? 'block' : 'none';
+  document.getElementById('barrier-section-other').style.display = (type !== 'income' && type !== 'principal') ? 'block' : 'none';
+  document.getElementById('term-field').style.display = type === 'principal' ? 'none' : 'block';
+  updateBarrierVisual();
+}
+
+function switchBarrierTab(tab, btn) {
+  document.querySelectorAll('#barrier-tabs .mini-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('barrier-tab-coupon').style.display = tab === 'coupon' ? 'block' : 'none';
+  document.getElementById('barrier-tab-principal').style.display = tab === 'principal' ? 'block' : 'none';
+}
+
+const PRESET_SECURITIES = ['S&P 500','Nasdaq-100','Russell 2000','MSCI EAFE','Dow Jones','Apple (AAPL)','Microsoft (MSFT)','Amazon (AMZN)','Nvidia (NVDA)','Gold','Crude Oil','Custom'];
+let basketCount = 0;
+
+function toggleUnderlyingMode() {
+  const mode = document.getElementById('underlyingType').value;
+  document.getElementById('single-mode').style.display = mode === 'single' ? 'block' : 'none';
+  document.getElementById('basket-mode').style.display = mode !== 'single' ? 'block' : 'none';
+  const lbl = document.getElementById('basket-mode-label');
+  if (mode === 'basket') lbl.textContent = 'Equal-weight basket — the underlying return is the average of all securities.';
+  if (mode === 'worstof') lbl.textContent = 'Worst-of basket — the underlying return is determined by the worst-performing security.';
+  if (document.querySelectorAll('.basket-item').length === 0) {
+    addBasketItem('S&P 500'); addBasketItem('Nasdaq-100'); addBasketItem('Russell 2000');
+  }
+}
+
+function addBasketItem(defaultVal) {
+  basketCount++;
+  const id = 'basket-' + basketCount;
+  const container = document.getElementById('basket-items');
+  const opts = PRESET_SECURITIES.map(s => `<option${s === defaultVal ? ' selected' : ''}>${s}</option>`).join('');
+  const div = document.createElement('div');
+  div.className = 'basket-item'; div.id = id;
+  div.style.cssText = 'display:flex; align-items:center; gap:8px;';
+  div.innerHTML = `
+    <div class="select-wrap" style="flex:1; position:relative;">
+      <select style="width:100%; background:var(--offwhite); border:1px solid var(--gray-200); border-radius:6px; padding:0.55rem 2rem 0.55rem 0.75rem; font-family:Lato,sans-serif; font-size:0.85rem; color:var(--text); outline:none; appearance:none; -webkit-appearance:none;">${opts}</select>
+      <span style="position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--gray-400); font-size:10px;">▼</span>
+    </div>
+    <button onclick="removeBasketItem('${id}')" style="flex-shrink:0; background:none; border:1px solid var(--gray-200); border-radius:5px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--gray-400); font-size:1rem; line-height:1;">×</button>
+  `;
+  container.appendChild(div);
+}
+
+function removeBasketItem(id) {
+  const items = document.querySelectorAll('.basket-item');
+  if (items.length <= 1) return;
+  document.getElementById(id).remove();
+}
+
+function getBasketNames() {
+  return Array.from(document.querySelectorAll('.basket-item select')).map(s => s.value);
+}
+
+function getUnderlyingLabel() {
+  const mode = document.getElementById('underlyingType').value;
+  if (mode === 'single') return document.getElementById('underlying').value;
+  const names = getBasketNames();
+  if (names.length === 0) return 'Basket';
+  if (names.length <= 2) return names.join(' / ');
+  return `${names[0]} +${names.length - 1} more (${mode === 'worstof' ? 'Worst-of' : 'Equal-Weight'})`;
+}
+
+function getEffectiveIndexReturn(baseReturn) {
+  const mode = document.getElementById('underlyingType').value;
+  if (mode === 'single') return baseReturn;
+  if (mode === 'basket') return baseReturn;
+  if (mode === 'worstof') return baseReturn >= 0 ? baseReturn * 0.65 : baseReturn * 1.35;
+  return baseReturn;
+}
+
+function updateBarrierVisual() {
+  if (currentType === 'income') {
+    const cLevel = parseInt(document.getElementById('couponBarrierLevel').value) || 20;
+    const pLevel = parseInt(document.getElementById('barrierLevel').value) || 30;
+    document.getElementById('bv-coupon-zone').textContent = `Index above -${cLevel}%`;
+    document.getElementById('bv-coupon-pause').textContent = `Index below -${cLevel}%`;
+    document.getElementById('bv-principal-zone').textContent = `Index above -${pLevel}%`;
+    document.getElementById('bv-principal-loss').textContent = `Index below -${pLevel}%`;
+  } else {
+    const level = parseInt(document.getElementById('barrierLevelOther').value) || 20;
+    const type = document.getElementById('barrierTypeOther').value;
+    const zoneEl = document.getElementById('bv-zone');
+    const lossEl = document.getElementById('bv-loss');
+    if (type === 'buffer') {
+      zoneEl.textContent = `0% to -${level}% (absorbed)`;
+      lossEl.textContent = `Below -${level}% (loss = index loss - ${level}%)`;
+      document.querySelector('#barrier-section-other .barrier-row:nth-child(2) .barrier-label').textContent = '🟡 Buffer zone';
+    } else {
+      zoneEl.textContent = `Index must stay above -${level}%`;
+      lossEl.textContent = `Below -${level}% (full index loss)`;
+      document.querySelector('#barrier-section-other .barrier-row:nth-child(2) .barrier-label').textContent = '🟡 Protected zone';
+    }
+  }
+}
+
+function getNoteReturn(indexReturn, useRaw) {
+  const effectiveReturn = useRaw ? indexReturn : getEffectiveIndexReturn(indexReturn);
+  const termStr = document.getElementById('term').value;
+  const termYears = termStr === '13 Months' ? 13/12 : parseFloat(termStr) || 2;
+
+  if (currentType === 'income') {
+    const coupon = parseFloat(document.getElementById('coupon').value) || 10;
+    const totalCouponFull = coupon * termYears;
+    const couponBarrier = parseInt(document.getElementById('couponBarrierLevel').value) || 20;
+    const principalBarrier = parseInt(document.getElementById('barrierLevel').value) || 30;
+    const principalBarrierType = document.getElementById('barrierType').value;
+    const couponType = document.getElementById('couponType').value;
+    let couponPaid = totalCouponFull;
+    if (couponType !== 'Unconditional (always paid)') {
+      if (effectiveReturn < -couponBarrier) couponPaid = 0;
+    }
+    let principal = 0;
+    if (principalBarrierType === 'buffer') {
+      if (effectiveReturn < -principalBarrier) principal = effectiveReturn + principalBarrier;
+    } else {
+      if (effectiveReturn < -principalBarrier) principal = effectiveReturn;
+    }
+    return couponPaid + principal;
+  }
+
+  const barrier = parseInt(document.getElementById('barrierLevelOther').value) || 20;
+  const barrierType = document.getElementById('barrierTypeOther').value;
+
+  if (currentType === 'growth') {
+    const participation = parseFloat(document.getElementById('participation').value) || 100;
+    let upside = effectiveReturn > 0 ? effectiveReturn * (participation / 100) : 0;
+    let downside = 0;
+    if (barrierType === 'buffer') { if (effectiveReturn < -barrier) downside = effectiveReturn + barrier; }
+    else { if (effectiveReturn < -barrier) downside = effectiveReturn; }
+    return upside + downside;
+  }
+
+  if (currentType === 'digital') {
+    const threshold  = parseFloat(document.getElementById('digitalThreshold').value) || 0;
+    const digitalRet = parseFloat(document.getElementById('digitalReturn').value) || 25;
+    let downside = 0;
+    if (barrierType === 'buffer') { if (effectiveReturn < -barrier) downside = effectiveReturn + barrier; }
+    else { if (effectiveReturn < -barrier) downside = effectiveReturn; }
+    if (effectiveReturn >= threshold) return digitalRet;
+    return downside;
+  }
+
+  if (currentType === 'principal') {
+    const protLevel = parseFloat(document.getElementById('protectionLevel').value) || 100;
+    const lossCap = -(100 - protLevel);
+    // Path B payoff: 100% protection floor, 100% upside participation
+    return Math.max(lossCap, effectiveReturn);
+  }
+  return effectiveReturn;
+}
+
+function generateCharts() {
+  document.getElementById('chart-section').style.display = 'block';
+  document.getElementById('chart-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const typeNames = { income: 'Income Note', growth: 'Growth Note', digital: 'Digital Note', principal: 'Principal Protection Note' };
+  document.getElementById('chart-title-text').textContent = typeNames[currentType] + ' Illustration';
+  if (currentType === 'principal') {
+    const fullTerm = document.getElementById('ppFullTerm').value;
+    const coupon = document.getElementById('ppCoupon').value;
+    document.getElementById('chart-subtitle-text').textContent = `${getUnderlyingLabel()} · Yr 1 assessment · ${coupon}% coupon if called · ${fullTerm}-yr protection`;
+  } else {
+    const term = document.getElementById('term').value;
+    const barrier = document.getElementById('barrierLevel').value;
+    document.getElementById('chart-subtitle-text').textContent = `${getUnderlyingLabel()} · ${term} · ${barrier}% ${document.getElementById('barrierType').value === 'buffer' ? 'Buffer' : 'Barrier'}`;
+  }
+  buildPayoffChart();
+  buildStats();
+}
+
+function buildPayoffChart() {
+  if (currentType === 'income') {
+    document.getElementById('payoff-chart-wrap').style.display = 'none';
+    document.getElementById('income-gauge-wrap').style.display = 'block';
+    document.getElementById('principal-charts-wrap').style.display = 'none';
+    buildIncomeGauge();
+    return;
+  }
+  if (currentType === 'principal') {
+    document.getElementById('payoff-chart-wrap').style.display = 'none';
+    document.getElementById('income-gauge-wrap').style.display = 'none';
+    document.getElementById('principal-charts-wrap').style.display = 'block';
+    buildPrincipalCharts();
+    return;
+  }
+  document.getElementById('payoff-chart-wrap').style.display = 'block';
+  document.getElementById('income-gauge-wrap').style.display = 'none';
+  document.getElementById('principal-charts-wrap').style.display = 'none';
+
+  if (payoffChartInstance) payoffChartInstance.destroy();
+  const ctx = document.getElementById('payoffChart').getContext('2d');
+  const mode = document.getElementById('underlyingType').value;
+  const xAxisLabel = mode === 'worstof' ? 'Worst-of Basket Return (%)' : mode === 'basket' ? 'Basket Average Return (%)' : 'Underlying Index Return (%)';
+  const indexLineLabel = mode === 'worstof' ? 'Worst-of Return' : mode === 'basket' ? 'Basket Avg Return' : 'Index Return';
+
+  const xVals = [];
+  for (let i = -60; i <= 60; i += 1) xVals.push(i);
+  const noteVals = xVals.map(x => parseFloat(getNoteReturn(x, true).toFixed(2)));
+  const effectiveVals = xVals.map(x => x);
+
+  payoffChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: xVals,
+      datasets: [
+        { label: 'Note Return', data: noteVals, borderColor: '#0a1f3c', backgroundColor: 'rgba(10,31,60,0.08)', borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5, pointHoverBackgroundColor: '#0a1f3c', pointHoverBorderColor: '#ffffff', pointHoverBorderWidth: 2, fill: true, tension: 0.01 },
+        { label: indexLineLabel, data: effectiveVals, borderColor: '#b8973a', borderWidth: 1.5, borderDash: [5,4], pointRadius: 0, pointHoverRadius: 5, pointHoverBackgroundColor: '#b8973a', pointHoverBorderColor: '#ffffff', pointHoverBorderWidth: 2, fill: false, tension: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          displayColors: true, backgroundColor: 'rgba(10,31,60,0.92)', titleColor: '#d4b05a', bodyColor: '#ffffff', borderColor: 'rgba(184,151,58,0.4)', borderWidth: 1, padding: 12, titleFont: { size: 11, weight: 'bold' }, bodyFont: { size: 12 },
+          callbacks: {
+            title: (items) => `${xAxisLabel.replace(' (%)', '')}: ${items[0].label}%`,
+            label: (item) => { const val = Math.round(parseFloat(item.raw)); const sign = val >= 0 ? '+' : ''; return `  ${item.dataset.label}: ${sign}${val}%`; },
+            afterBody: (items) => { if (items.length === 2) { const diff = Math.round(parseFloat(items[0].raw)) - Math.round(parseFloat(items[1].raw)); const sign = diff >= 0 ? '+' : ''; return [``, `  Advantage: ${sign}${diff}%`]; } return []; }
+          }
+        }
+      },
+      scales: {
+        x: { title: { display: true, text: xAxisLabel, color: '#9c9890', font: { size: 10 } }, ticks: { callback: v => (xVals[v] % 10 === 0 ? xVals[v] + '%' : ''), color: '#9c9890', font: { size: 10 }, maxRotation: 0 }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        y: { title: { display: true, text: 'Note Return (%)', color: '#9c9890', font: { size: 10 } }, ticks: { callback: v => v + '%', color: '#9c9890', font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+      }
+    }
+  });
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PRINCIPAL PROTECTION — two-path charts + timeline
+   ───────────────────────────────────────────────────────────── */
+let ppChartAInstance = null;
+let ppChartBInstance = null;
+
+function buildPrincipalCharts() {
+  const coupon     = parseFloat(document.getElementById('ppCoupon').value) || 8;
+  const callTrigger = parseFloat(document.getElementById('ppCallTrigger').value) || 0;
+  const fullTerm   = parseInt(document.getElementById('ppFullTerm').value) || 5;
+  const protLevel  = parseFloat(document.getElementById('protectionLevel').value) || 100;
+  const underlying = getUnderlyingLabel();
+
+  // Update Path A description label
+  document.getElementById('pp-path-a-coupon-label').textContent = `${coupon}% Year 1 coupon`;
+
+  const xVals = [];
+  for (let i = -50; i <= 50; i += 2) xVals.push(i);
+
+  // ── PATH A: called at Year 1 ──
+  // Note return = coupon (flat, paid regardless of how much index is up, only if ≥ trigger)
+  // Below trigger: not called — show N/A by just showing the flat coupon line only for ≥ trigger
+  // We show: above trigger → flat line at +coupon%; below trigger → not applicable (dashed gray)
+  const pathANote  = xVals.map(x => ({ x, y: x >= callTrigger ? coupon : null }));
+  const pathAIndex = xVals.map(x => ({ x, y: x }));
+
+  if (ppChartAInstance) ppChartAInstance.destroy();
+  const ctxA = document.getElementById('ppChartA').getContext('2d');
+  ppChartAInstance = new Chart(ctxA, {
+    type: 'line',
+    data: {
+      datasets: [
+        {
+          label: 'Note return (called)',
+          data: pathANote,
+          borderColor: '#1a6b3a',
+          backgroundColor: 'rgba(26,107,58,0.08)',
+          borderWidth: 2.5,
+          pointRadius: 0, pointHoverRadius: 5,
+          pointHoverBackgroundColor: '#1a6b3a',
+          pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2,
+          fill: true, tension: 0, spanGaps: false
+        },
+        {
+          label: 'Index return (1:1)',
+          data: pathAIndex,
+          borderColor: '#b8973a',
+          borderWidth: 1.5, borderDash: [5,4],
+          pointRadius: 0, fill: false, tension: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(10,31,60,0.92)', titleColor: '#d4b05a',
+          bodyColor: '#fff', borderColor: 'rgba(184,151,58,0.4)', borderWidth: 1,
+          padding: 10, titleFont: { size: 11, weight: 'bold' }, bodyFont: { size: 11 },
+          callbacks: {
+            title: items => `Index at Yr 1: ${items[0].parsed.x >= 0 ? '+' : ''}${items[0].parsed.x}%`,
+            label: item => {
+              if (item.datasetIndex === 0) {
+                const x = item.parsed.x;
+                if (x >= callTrigger) return `  Note: +${coupon}% (called — principal + coupon returned)`;
+                return `  Note: Not called at this level`;
+              }
+              const v = item.parsed.y; return `  Index: ${v >= 0 ? '+' : ''}${v}%`;
+            }
+          }
+        },
+        annotation: {}
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          title: { display: true, text: `${underlying} Return at Year 1 (%)`, color: '#9c9890', font: { size: 10 } },
+          min: -50, max: 50,
+          ticks: { callback: v => ([-50,-40,-20,0,20,40,50].includes(v) ? v + '%' : ''), color: '#9c9890', font: { size: 10 }, maxRotation: 0 },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        },
+        y: {
+          title: { display: true, text: 'Note Return (%)', color: '#9c9890', font: { size: 10 } },
+          ticks: { callback: v => v + '%', color: '#9c9890', font: { size: 10 } },
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          min: -50, max: 50
+        }
+      }
+    },
+    plugins: [{
+      id: 'ppAAnnotations',
+      afterDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea) return;
+        // Horizontal 0% reference line
+        const py0 = scales.y.getPixelForValue(0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(74,71,67,0.3)';
+        ctx.lineWidth = 1;
+        ctx.moveTo(chartArea.left, py0);
+        ctx.lineTo(chartArea.right, py0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Vertical call trigger line
+        const px = scales.x.getPixelForValue(callTrigger);
+        ctx.beginPath();
+        ctx.setLineDash([5, 3]);
+        ctx.strokeStyle = '#1a6b3a';
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(px, chartArea.top);
+        ctx.lineTo(px, chartArea.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Label
+        ctx.fillStyle = '#1a6b3a';
+        ctx.font = '700 9px Lato, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Call trigger (${callTrigger >= 0 ? '+' : ''}${callTrigger}%)`, px + 4, chartArea.top + 14);
+        // Shaded "called" region
+        const rightEdge = chartArea.right;
+        ctx.fillStyle = 'rgba(26,107,58,0.06)';
+        ctx.fillRect(px, chartArea.top, rightEdge - px, chartArea.bottom - chartArea.top);
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ── PATH B: extended to maturity ──
+  // 100% principal protection floor (0% return minimum) + 100% upside participation
+  const lossCap = -(100 - protLevel);
+  const pathBNote  = xVals.map(x => ({ x, y: Math.max(lossCap, x) }));
+  const pathBIndex = xVals.map(x => ({ x, y: x }));
+
+  if (ppChartBInstance) ppChartBInstance.destroy();
+  const ctxB = document.getElementById('ppChartB').getContext('2d');
+  ppChartBInstance = new Chart(ctxB, {
+    type: 'line',
+    data: {
+      datasets: [
+        {
+          label: 'Note return at maturity',
+          data: pathBNote,
+          borderColor: '#2254b5',
+          backgroundColor: 'rgba(34,84,181,0.07)',
+          borderWidth: 2.5,
+          pointRadius: 0, pointHoverRadius: 5,
+          pointHoverBackgroundColor: '#2254b5',
+          pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2,
+          fill: true, tension: 0.01
+        },
+        {
+          label: 'Index return (1:1)',
+          data: pathBIndex,
+          borderColor: '#b8973a',
+          borderWidth: 1.5, borderDash: [5,4],
+          pointRadius: 0, fill: false, tension: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(10,31,60,0.92)', titleColor: '#d4b05a',
+          bodyColor: '#fff', borderColor: 'rgba(184,151,58,0.4)', borderWidth: 1,
+          padding: 10, titleFont: { size: 11, weight: 'bold' }, bodyFont: { size: 11 },
+          callbacks: {
+            title: items => `Index at Maturity (Yr ${fullTerm}): ${items[0].parsed.x >= 0 ? '+' : ''}${items[0].parsed.x}%`,
+            label: item => {
+              if (item.datasetIndex === 0) {
+                const noteVal = item.parsed.y;
+                const sign = noteVal >= 0 ? '+' : '';
+                return noteVal <= lossCap + 0.01
+                  ? `  Note: ${sign}${noteVal}% (principal protected)`
+                  : `  Note: ${sign}${noteVal}% (full upside captured)`;
+              }
+              const v = item.parsed.y; return `  Index: ${v >= 0 ? '+' : ''}${v}%`;
+            },
+            afterBody: items => {
+              if (items.length >= 2) {
+                const noteVal = items[0].parsed.y;
+                const idxVal  = items[1].parsed.y;
+                const adv = parseFloat((noteVal - idxVal).toFixed(1));
+                const sign = adv >= 0 ? '+' : '';
+                return [``, `  Advantage vs index: ${sign}${adv}%`];
+              }
+              return [];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          title: { display: true, text: `${underlying} Return at Maturity, Yr ${fullTerm} (%)`, color: '#9c9890', font: { size: 10 } },
+          min: -50, max: 50,
+          ticks: { callback: v => ([-50,-40,-20,0,20,40,50].includes(v) ? v + '%' : ''), color: '#9c9890', font: { size: 10 }, maxRotation: 0 },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        },
+        y: {
+          title: { display: true, text: 'Note Return (%)', color: '#9c9890', font: { size: 10 } },
+          ticks: { callback: v => v + '%', color: '#9c9890', font: { size: 10 } },
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          min: -50, max: 50
+        }
+      }
+    },
+    plugins: [{
+      id: 'ppBAnnotations',
+      afterDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea) return;
+        // Horizontal 0% reference line
+        const py0 = scales.y.getPixelForValue(0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(74,71,67,0.3)';
+        ctx.lineWidth = 1;
+        ctx.moveTo(chartArea.left, py0);
+        ctx.lineTo(chartArea.right, py0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Horizontal floor line
+        const py = scales.y.getPixelForValue(lossCap);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#2254b5';
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(chartArea.left, py);
+        ctx.lineTo(chartArea.right, py);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#2254b5';
+        ctx.font = '700 9px Lato, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${protLevel}% principal protection floor`, chartArea.left + 6, py - 5);
+        // Shaded floor region
+        ctx.fillStyle = 'rgba(34,84,181,0.05)';
+        ctx.fillRect(chartArea.left, py, chartArea.right - chartArea.left, chartArea.bottom - py);
+        ctx.restore();
+      }
+    }]
+  });
+
+  // Build the two-path SVG timeline
+  buildPPTimeline(coupon, callTrigger, fullTerm, protLevel, underlying);
+}
+
+function buildPPTimeline(coupon, callTrigger, fullTerm, protLevel, underlying) {
+  // Layout: two horizontal tracks, well separated, with year markers below each track
+  // Track A (green, top):   Issue ──── Yr1 assessment ──── ✓ Called (terminates)
+  // Track B (blue, bottom): Issue ──── Yr1 ──────────────────────────── Yr N maturity
+  // Year labels sit BELOW each track node, condition text sits ABOVE the fork point
+
+  const W = 340;
+  const H = 160;
+  const lp = 24;
+  const rp = 24;
+  const trackW = W - lp - rp;
+
+  const trackAY = 38;   // y of Path A horizontal track
+  const trackBY = 100;  // y of Path B horizontal track
+  const forkX   = lp + (1 / fullTerm) * trackW;  // x of Year 1 fork
+  const callEndX = forkX + Math.min(80, (trackW - (forkX - lp)) * 0.45); // Path A terminates early
+  const matX    = lp + trackW;  // Path B maturity
+
+  const colNavy  = '#0a1f3c';
+  const colGreen = '#1a6b3a';
+  const colBlue  = '#2254b5';
+  const colGold  = '#b8973a';
+
+  // Dot radius
+  const r = 10;
+
+  const svg = `
+<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%; display:block;">
+
+  <!-- ══════════ PATH A (top track, green) ══════════ -->
+
+  <!-- Track: Issue → fork (gold shared segment shown on A) -->
+  <line x1="${lp + r}" y1="${trackAY}" x2="${forkX}" y2="${trackAY}"
+    stroke="${colGold}" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Track: fork → called endpoint -->
+  <line x1="${forkX}" y1="${trackAY}" x2="${callEndX - r}" y2="${trackAY}"
+    stroke="${colGreen}" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Issue node (Path A) -->
+  <circle cx="${lp}" cy="${trackAY}" r="${r}" fill="${colNavy}" stroke="white" stroke-width="1.5"/>
+  <text x="${lp}" y="${trackAY + 4}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="white">Yr 0</text>
+  <text x="${lp}" y="${trackAY - r - 4}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="${colNavy}">Issue</text>
+
+  <!-- Yr1 fork node (Path A row) -->
+  <circle cx="${forkX}" cy="${trackAY}" r="${r}" fill="${colGold}" stroke="white" stroke-width="1.5"/>
+  <text x="${forkX}" y="${trackAY + 4}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="white">Yr 1</text>
+  <!-- "Assessment" label above -->
+  <text x="${forkX}" y="${trackAY - r - 12}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="${colGold}">Assessment</text>
+  <text x="${forkX}" y="${trackAY - r - 3}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="7" fill="#9c9890">Index ${callTrigger >= 0 ? '≥ +' : '≥ '}${callTrigger}%?</text>
+
+  <!-- "Called" endpoint node -->
+  <circle cx="${callEndX}" cy="${trackAY}" r="${r}" fill="${colGreen}" stroke="white" stroke-width="1.5"/>
+  <text x="${callEndX}" y="${trackAY + 3.5}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="9" font-weight="700" fill="white">✓</text>
+  <!-- Label to the right of called node -->
+  <text x="${callEndX + r + 5}" y="${trackAY - 3}" text-anchor="start"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="${colGreen}">Called</text>
+  <text x="${callEndX + r + 5}" y="${trackAY + 7}" text-anchor="start"
+    font-family="Lato,sans-serif" font-size="7" fill="#9c9890">Principal + ${coupon}% coupon</text>
+
+  <!-- Path A "Yes" label between Yr1 and Called -->
+  <text x="${forkX + (callEndX - forkX) / 2}" y="${trackAY - r - 3}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="7" font-weight="700" fill="${colGreen}">YES ↗</text>
+
+
+  <!-- ══════════ PATH B (bottom track, blue) ══════════ -->
+
+  <!-- Track: Issue → fork (gold shared segment) -->
+  <line x1="${lp + r}" y1="${trackBY}" x2="${forkX}" y2="${trackBY}"
+    stroke="${colGold}" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Track: fork → maturity -->
+  <line x1="${forkX}" y1="${trackBY}" x2="${matX - r}" y2="${trackBY}"
+    stroke="${colBlue}" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Issue node (Path B) -->
+  <circle cx="${lp}" cy="${trackBY}" r="${r}" fill="${colNavy}" stroke="white" stroke-width="1.5"/>
+  <text x="${lp}" y="${trackBY + 4}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="white">Yr 0</text>
+
+  <!-- Yr1 node (Path B row) -->
+  <circle cx="${forkX}" cy="${trackBY}" r="${r}" fill="${colGold}" stroke="white" stroke-width="1.5"/>
+  <text x="${forkX}" y="${trackBY + 4}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="white">Yr 1</text>
+
+  <!-- "No" label below Yr1 on Path B track -->
+  <text x="${forkX + 14}" y="${trackBY + r + 11}" text-anchor="start"
+    font-family="Lato,sans-serif" font-size="7" font-weight="700" fill="${colBlue}">NO ↘  Extended to maturity</text>
+
+  <!-- Path B description below track -->
+  <text x="${forkX + 14}" y="${trackBY + r + 21}" text-anchor="start"
+    font-family="Lato,sans-serif" font-size="7" fill="#9c9890">100% upside participation · ${protLevel}% principal protected · No coupon</text>
+
+  <!-- Maturity endpoint node -->
+  <circle cx="${matX}" cy="${trackBY}" r="${r}" fill="${colBlue}" stroke="white" stroke-width="1.5"/>
+  <text x="${matX}" y="${trackBY + 4}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="white">Yr ${fullTerm}</text>
+  <text x="${matX}" y="${trackBY - r - 4}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="${colBlue}">Maturity</text>
+
+  <!-- Vertical connector between the two Yr1 nodes (dashed) -->
+  <line x1="${forkX}" y1="${trackAY + r}" x2="${forkX}" y2="${trackBY - r}"
+    stroke="${colGold}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.5"/>
+
+</svg>`;
+
+  document.getElementById('pp-timeline-svg').innerHTML = svg;
+}
+
+
+function buildIncomeGauge() {
+  const couponBarrier  = parseInt(document.getElementById('couponBarrierLevel').value) || 20;
+  const principalBarrier = parseInt(document.getElementById('barrierLevel').value) || 30;
+  const coupon = parseFloat(document.getElementById('coupon').value) || 10;
+  const termStr = document.getElementById('term').value;
+  const termYears = termStr === '13 Months' ? 13/12 : parseFloat(termStr) || 2;
+  const totalCoupon = (coupon * termYears).toFixed(2);
+
+  // Gauge maps index range [-60, +40] vertically
+  // Top of gauge = +40%, bottom = -60%
+  const rangeTop = 40;
+  const rangeBot = -60;
+  const rangePx  = 260;   // total track height in SVG units
+  const gaugeX   = 44;    // left edge of the bar
+  const barW     = 22;
+  const svgW     = 88;
+  const svgH     = rangePx + 40; // extra room for labels
+
+  // Map a % value to Y pixel (top=0, bottom=rangePx)
+  function toY(pct) {
+    return 20 + ((rangeTop - pct) / (rangeTop - rangeBot)) * rangePx;
+  }
+
+  const y0   = toY(0);            // 0% line
+  const yCB  = toY(-couponBarrier);   // coupon barrier line
+  const yPB  = toY(-principalBarrier); // principal barrier line
+  const yTop = toY(rangeTop);     // == 20
+  const yBot = toY(rangeBot);     // == 20 + rangePx
+
+  // Zone fills (clipped to bar)
+  // Zone 1 (green): from top of bar to coupon barrier line
+  const zone1H = yCB - yTop;
+  // Zone 2 (amber): from coupon barrier to principal barrier
+  const zone2H = yPB - yCB;
+  // Zone 3 (red): from principal barrier to bottom
+  const zone3H = yBot - yPB;
+
+  // Tick marks on the right side at key levels
+  function tick(pct, label, bold) {
+    const y = toY(pct);
+    const col = pct === -couponBarrier ? '#b8973a'
+              : pct === -principalBarrier ? '#c0392b'
+              : '#9c9890';
+    const fw = bold ? '700' : '400';
+    return `
+      <line x1="${gaugeX + barW}" y1="${y}" x2="${gaugeX + barW + 5}" y2="${y}" stroke="${col}" stroke-width="${bold ? 1.5 : 1}"/>
+      <text x="${gaugeX + barW + 8}" y="${y + 3.5}" font-family="Lato,sans-serif" font-size="${bold ? 8 : 7}" font-weight="${fw}" fill="${col}">${label}</text>`;
+  }
+
+  // Barrier line across the bar
+  function barrierLine(pct, color, dash) {
+    const y = toY(pct);
+    return `<line x1="${gaugeX - 4}" y1="${y}" x2="${gaugeX + barW + 4}" y2="${y}"
+      stroke="${color}" stroke-width="1.8" stroke-dasharray="${dash || '4 2'}"/>`;
+  }
+
+  // Current index pointer label on left
+  const svg = `
+<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:88px; display:block;">
+  <defs>
+    <clipPath id="barClip">
+      <rect x="${gaugeX}" y="${yTop}" width="${barW}" height="${rangePx}"/>
+    </clipPath>
+    <!-- subtle drop shadow for bar -->
+    <filter id="barShadow" x="-10%" y="-2%" width="130%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-color="rgba(0,0,0,0.18)"/>
+    </filter>
+  </defs>
+
+  <!-- ── ZONE FILLS ── -->
+  <!-- Green zone: coupons paid + principal safe -->
+  <rect x="${gaugeX}" y="${yTop}" width="${barW}" height="${zone1H}"
+    fill="#2ecc71" opacity="0.22" clip-path="url(#barClip)"/>
+  <!-- Amber zone: coupons paused, principal still safe -->
+  <rect x="${gaugeX}" y="${yCB}" width="${barW}" height="${zone2H}"
+    fill="#f39c12" opacity="0.25" clip-path="url(#barClip)"/>
+  <!-- Red zone: coupons paused + principal at risk -->
+  <rect x="${gaugeX}" y="${yPB}" width="${barW}" height="${zone3H}"
+    fill="#e74c3c" opacity="0.22" clip-path="url(#barClip)"/>
+
+  <!-- Bar outline -->
+  <rect x="${gaugeX}" y="${yTop}" width="${barW}" height="${rangePx}"
+    fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="1" rx="3" filter="url(#barShadow)"/>
+
+  <!-- ── BARRIER LINES ── -->
+  ${barrierLine(-couponBarrier, '#b8973a', '5 3')}
+  ${barrierLine(-principalBarrier, '#c0392b', '5 3')}
+
+  <!-- ── 0% REFERENCE LINE ── -->
+  <line x1="${gaugeX - 2}" y1="${y0}" x2="${gaugeX + barW + 2}" y2="${y0}"
+    stroke="rgba(10,31,60,0.25)" stroke-width="1" stroke-dasharray="2 2"/>
+
+  <!-- ── TICK MARKS & LABELS (right side) ── -->
+  ${tick(40,   '+40%', false)}
+  ${tick(20,   '+20%', false)}
+  ${tick(0,    '0%',   true)}
+  ${tick(-10,  '-10%', false)}
+  ${tick(-couponBarrier, `-${couponBarrier}%`, true)}
+  ${tick(-principalBarrier, `-${principalBarrier}%`, true)}
+  ${tick(-50,  '-50%', false)}
+
+  <!-- ── ZONE ICON LABELS (left of bar) ── -->
+  <!-- Green label -->
+  <text x="${gaugeX - 4}" y="${yTop + zone1H * 0.42 + 3}"
+    font-family="Lato,sans-serif" font-size="8" font-weight="700" fill="#1a6b3a"
+    text-anchor="end" transform="rotate(-90 ${gaugeX - 4} ${yTop + zone1H * 0.42 + 3})"
+    transform-origin="${gaugeX - 4} ${yTop + zone1H * 0.42 + 3}">
+  </text>
+
+  <!-- Zone dots (colored blobs left of bar) -->
+  <!-- Green dot -->
+  <circle cx="${gaugeX - 8}" cy="${yTop + zone1H * 0.5}" r="4" fill="#1a6b3a" opacity="0.75"/>
+  <!-- Amber dot -->
+  <circle cx="${gaugeX - 8}" cy="${yCB + zone2H * 0.5}" r="4" fill="#b8973a" opacity="0.85"/>
+  <!-- Red dot -->
+  <circle cx="${gaugeX - 8}" cy="${yPB + zone3H * 0.5}" r="4" fill="#c0392b" opacity="0.75"/>
+
+  <!-- Axis label top/bottom -->
+  <text x="${gaugeX + barW/2}" y="${yTop - 6}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="6.5" fill="#9c9890">Index</text>
+  <text x="${gaugeX + barW/2}" y="${yBot + 11}" text-anchor="middle"
+    font-family="Lato,sans-serif" font-size="6.5" fill="#9c9890">level</text>
+</svg>`;
+
+  document.getElementById('income-gauge-svg').innerHTML = svg;
+
+  // Legend below gauge
+  document.getElementById('income-gauge-legend').innerHTML = `
+    <div style="display:flex; flex-direction:column; gap:5px;">
+      <div style="display:flex; align-items:center; gap:5px; font-size:0.62rem; color:#1a6b3a; font-weight:700;">
+        <div style="width:9px; height:9px; border-radius:2px; background:#2ecc71; opacity:0.7; flex-shrink:0;"></div>
+        Coupons paid
+      </div>
+      <div style="display:flex; align-items:center; gap:5px; font-size:0.62rem; color:#7a5a10; font-weight:700;">
+        <div style="width:9px; height:9px; border-radius:2px; background:#f39c12; opacity:0.85; flex-shrink:0;"></div>
+        Coupons paused
+      </div>
+      <div style="display:flex; align-items:center; gap:5px; font-size:0.62rem; color:#c0392b; font-weight:700;">
+        <div style="width:9px; height:9px; border-radius:2px; background:#e74c3c; opacity:0.7; flex-shrink:0;"></div>
+        Principal at risk
+      </div>
+      <div style="display:flex; align-items:center; gap:5px; font-size:0.62rem; color:#9c9890; font-weight:400; margin-top:2px;">
+        <div style="width:9px; height:0; border-top:1.5px dashed #b8973a; flex-shrink:0;"></div>
+        Coupon barrier
+      </div>
+      <div style="display:flex; align-items:center; gap:5px; font-size:0.62rem; color:#9c9890; font-weight:400;">
+        <div style="width:9px; height:0; border-top:1.5px dashed #c0392b; flex-shrink:0;"></div>
+        Principal barrier
+      </div>
+    </div>`;
+
+  // Build the coupon payment table next to the gauge
+  buildIncomeCouponTable(totalCoupon, couponBarrier, principalBarrier);
+}
+
+function buildIncomeCouponTable(totalCoupon, couponBarrier, principalBarrier) {
+  const months = getTermMonths();
+  const coupon = parseFloat(document.getElementById('coupon').value) || 10;
+  const freq = document.getElementById('couponFreq').value;
+  const couponType = document.getElementById('couponType').value;
+  const freqMonths = freq === 'Monthly' ? 1 : freq === 'Quarterly' ? 3 : 12;
+  const termYears = months / 12;
+  const totalPayments = Math.floor(months / freqMonths);
+  const perPayment = parseFloat((coupon * termYears / totalPayments).toFixed(3));
+  const callStart = parseInt(document.getElementById('callStart').value) || 6;
+  const callFreqMonths = parseInt(document.getElementById('callFreq').value) || 3;
+  const isConditional = couponType !== 'Unconditional (always paid)';
+  const isMemory = couponType === 'Memory coupon';
+
+  const callObs = new Set();
+  for (let m = callStart; m < months; m += callFreqMonths) callObs.add(m);
+
+  const payments = [];
+  for (let i = 1; i <= totalPayments; i++) {
+    const m = i * freqMonths;
+    const label = freq === 'Monthly' ? `Mo ${m}` : freq === 'Quarterly' ? `Q${i}` : `Yr ${i}`;
+    const isCall = callObs.has(m);
+    const isFinal = m >= months;
+    payments.push({ label, amount: perPayment, final: isFinal, call: isCall, month: m });
+  }
+
+  // For monthly, use a compact tile grid; for quarterly/annual, use a table
+  let html = '';
+  if (freq === 'Monthly') {
+    html = `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px;">`;
+    payments.forEach(p => {
+      const bg = p.final ? '#0a1f3c' : p.call ? '#f0f4fb' : '#f8f7f4';
+      const col = p.final ? '#d4b05a' : p.call ? '#2254b5' : '#4a4743';
+      const subCol = p.final ? 'rgba(255,255,255,0.55)' : '#9c9890';
+      html += `<div style="background:${bg}; border-radius:5px; padding:5px 4px; text-align:center; border:${p.call && !p.final ? '1px solid #bed0f7' : '1px solid transparent'};">
+        <div style="font-size:0.58rem; color:${subCol}; font-weight:700;">${p.label}</div>
+        <div style="font-size:0.78rem; font-weight:700; color:${col}; margin-top:1px;">${perPayment.toFixed(2)}%</div>
+        ${p.final ? `<div style="font-size:0.5rem; color:rgba(212,176,90,0.8);">+Principal</div>` : ''}
+        ${p.call && !p.final ? `<div style="font-size:0.5rem; color:#2254b5;">📞</div>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  } else {
+    html = `<table class="income-coupon-table">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Coupon</th>
+          <th style="text-align:center;">Call</th>
+          <th>Zone</th>
+        </tr>
+      </thead>
+      <tbody>`;
+
+    // Scenarios keyed off typical index levels to illustrate zones
+    // We show the coupon amount + which zone it lands in at a representative index level
+    // (The zone is shown as a badge — it's static, since the gauge shows the range)
+    payments.forEach((p, i) => {
+      const rowBg = p.final ? '#f0f4ea' : p.call ? '#f0f4fb' : (i % 2 === 0 ? '#fff' : '#f8f7f4');
+      const finalStyle = p.final ? 'font-weight:700; color:#0a1f3c;' : '';
+      const couponDisp = isConditional ? `${perPayment.toFixed(2)}%*` : `${perPayment.toFixed(2)}%`;
+      const callBadge = (p.call && !p.final)
+        ? `<span style="font-size:0.6rem; background:#e8eefa; color:#2254b5; border-radius:3px; padding:1px 5px; font-weight:700;">📞</span>`
+        : `<span style="color:#d0ccc7; font-size:0.7rem;">—</span>`;
+
+      // Zone badge: show all three possible states since the gauge explains them
+      // For the table we show what *could* happen — green = normal, amber if coupons can pause, red if risk
+      let zoneBadge = `<span class="zone-chip zone-green">✓ Paid</span>`;
+      if (isConditional && !p.final) {
+        zoneBadge = `<span class="zone-chip zone-green">✓ Paid</span>`;
+      }
+      if (p.final) zoneBadge = `<span class="zone-chip zone-green">★ Final</span>`;
+
+      const principalCell = p.final
+        ? `<td class="td-right" style="${finalStyle} color:#0a1f3c;">Returned</td>`
+        : `<td class="td-right" style="color:#9c9890;">—</td>`;
+
+      html += `<tr style="background:${rowBg}; border-bottom:1px solid #f0ede8;">
+        <td style="${finalStyle}">${p.label}${p.final ? ' ★' : ''}</td>
+        <td style="color:#1a6b3a; font-weight:700;">${couponDisp}</td>
+        <td style="text-align:center;">${callBadge}</td>
+        <td>${zoneBadge}</td>
+      </tr>`;
+    });
+
+    html += `<tr class="td-total">
+        <td style="padding:6px 7px; color:#d4b05a; font-weight:700; font-size:0.65rem; letter-spacing:0.05em; background:#0a1f3c;">TOTAL</td>
+        <td style="padding:6px 7px; color:#d4b05a; font-weight:700; background:#0a1f3c;">${(perPayment * totalPayments).toFixed(2)}%${isConditional ? '*' : ''}</td>
+        <td style="background:#0a1f3c;"></td>
+        <td style="background:#0a1f3c;"></td>
+      </tr>
+      </tbody></table>`;
+  }
+
+  // Footnote notes
+  let notes = `<div style="margin-top:7px; display:flex; flex-direction:column; gap:4px;">`;
+  notes += `<div style="font-size:0.63rem; color:var(--gray-700); background:var(--blue-pale); border-left:2px solid #2254b5; border-radius:0 4px 4px 0; padding:5px 8px; font-weight:300; line-height:1.5;">
+    <strong style="font-weight:700; color:#2254b5;">📞 Call:</strong> Callable from Mo ${callStart}, every ${callFreqMonths === 1 ? 'month' : callFreqMonths === 3 ? 'quarter' : '6 months'} if index ≥ 0.
+  </div>`;
+  if (isConditional) {
+    notes += `<div style="font-size:0.63rem; color:var(--gray-700); background:var(--gold-pale); border-left:2px solid var(--gold); border-radius:0 4px 4px 0; padding:5px 8px; font-weight:300; line-height:1.5;">
+      <strong style="font-weight:700; color:#7a5a10;">* Barrier −${couponBarrier}%:</strong> ${isMemory ? 'Deferred (memory — paid when barrier recovers).' : 'Forfeited if index below barrier.'}
+    </div>`;
+  }
+  notes += `<div style="font-size:0.63rem; color:var(--gray-700); background:var(--red-pale); border-left:2px solid #c0392b; border-radius:0 4px 4px 0; padding:5px 8px; font-weight:300; line-height:1.5;">
+    <strong style="font-weight:700; color:#8b1a1a;">⚠ Principal barrier −${principalBarrier}%:</strong> Principal at risk only if index finishes below this level at maturity.
+  </div>`;
+  notes += `</div>`;
+
+  document.getElementById('income-coupon-table-wrap').innerHTML = html + notes;
+}
+
+function buildStats() {
+  document.getElementById('stats-grid').style.display = 'none';
+
+  // Income note: gauge + coupon table are the full story — no scenario table or timeline needed
+  if (currentType === 'income') {
+    document.getElementById('comparison-table-wrap').style.display = 'none';
+    document.getElementById('timeline-wrap').style.display = 'none';
+    document.getElementById('coupon-calendar-wrap').style.display = 'none';
+    return;
+  }
+
+  // Principal protection: two-path charts tell the story — no scenario table or timeline needed
+  if (currentType === 'principal') {
+    document.getElementById('comparison-table-wrap').style.display = 'none';
+    document.getElementById('timeline-wrap').style.display = 'none';
+    document.getElementById('coupon-calendar-wrap').style.display = 'none';
+    return;
+  }
+
+  const mode = document.getElementById('underlyingType').value;
+  const underlyingColLabel = mode === 'worstof' ? 'Worst-of Return' : mode === 'basket' ? 'Basket Return' : 'Index Return';
+
+  const scenarios = [
+    { label: 'Strong Bull', index: 50 },
+    { label: 'Moderate Bull', index: 25 },
+    { label: 'Mild Bull', index: 10 },
+    { label: 'Flat', index: 0 },
+    { label: 'Mild Decline', index: -10 },
+    { label: 'Moderate Decline', index: -20 },
+    { label: 'Bear Market', index: -35 },
+    { label: 'Severe Bear', index: -50 },
+  ];
+
+  const tbody = document.getElementById('comparison-tbody');
+  const thead = document.querySelector('#comparison-table thead tr');
+
+  thead.innerHTML = `
+    <th style="padding:9px 10px; text-align:left; color:var(--gold-light); font-weight:700; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">Scenario</th>
+    <th style="padding:9px 10px; text-align:right; color:var(--gold-light); font-weight:700; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">${underlyingColLabel}</th>
+    <th style="padding:9px 10px; text-align:right; color:var(--gold-light); font-weight:700; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">Note Return</th>
+    <th style="padding:9px 10px; text-align:right; color:var(--gold-light); font-weight:700; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">Advantage</th>
+  `;
+  tbody.innerHTML = scenarios.map((s, i) => {
+    const effectiveIdx = parseFloat(getEffectiveIndexReturn(s.index).toFixed(1));
+    const noteRet = parseFloat(getNoteReturn(s.index).toFixed(1));
+    const adv = parseFloat((noteRet - effectiveIdx).toFixed(1));
+    const fmt = v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+    const noteColor = noteRet > 0 ? '#1a6b3a' : noteRet < 0 ? '#8b1a1a' : '#4a4743';
+    const advColor = adv > 0 ? '#1a6b3a' : adv < 0 ? '#8b1a1a' : '#9c9890';
+    const rowBg = i % 2 === 0 ? '#ffffff' : '#f8f7f4';
+    return `<tr style="background:${rowBg}; border-bottom:1px solid #f0ede8;">
+      <td style="padding:9px 10px; color:#1a1714; font-weight:400;">${s.label}</td>
+      <td style="padding:9px 10px; text-align:right; color:${effectiveIdx >= 0 ? '#1a6b3a' : '#8b1a1a'}; font-weight:600;">${fmt(effectiveIdx)}</td>
+      <td style="padding:9px 10px; text-align:right; color:${noteColor}; font-weight:700;">${fmt(noteRet)}</td>
+      <td style="padding:9px 10px; text-align:right; color:${advColor}; font-weight:600; font-size:0.75rem;">${adv > 0 ? '▲ ' : adv < 0 ? '▼ ' : ''}${fmt(adv)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('comparison-table-wrap').style.display = 'block';
+  buildTimeline();
+  document.getElementById('coupon-calendar-wrap').style.display = 'none';
+}
+
+function getTermMonths() {
+  const termStr = document.getElementById('term').value;
+  if (termStr === '13 Months') return 13;
+  return Math.round(parseFloat(termStr) * 12) || 24;
+}
+
+function buildTimeline() {
+  const months = getTermMonths();
+  const termStr = document.getElementById('term').value;
+  const typeLabels = { income: 'Income Note', growth: 'Growth Note', digital: 'Digital Note', principal: 'Principal Protection Note' };
+  const noteType = currentType;
+  const freq = noteType === 'income' ? document.getElementById('couponFreq').value : null;
+  const freqMonths = freq === 'Monthly' ? 1 : freq === 'Quarterly' ? 3 : 12;
+  const participation = noteType === 'growth' ? (parseFloat(document.getElementById('participation').value) || 100) : null;
+
+  let barrierFooter = '';
+  if (noteType === 'income') {
+    const cBarrier = parseInt(document.getElementById('couponBarrierLevel').value) || 20;
+    const pBarrier = parseInt(document.getElementById('barrierLevel').value) || 30;
+    barrierFooter = `💰 Coupon barrier: -${cBarrier}%  |  🛡 Principal barrier: -${pBarrier}%`;
+  } else {
+    const b = parseInt(document.getElementById('barrierLevelOther').value) || 20;
+    const bt = document.getElementById('barrierTypeOther').value;
+    barrierFooter = bt === 'buffer' ? `▼ ${b}% buffer protects downside` : `▼ ${b}% barrier — checked at maturity`;
+  }
+
+  const events = [{ month: 0, type: 'start', label: 'Issue', sub: typeLabels[noteType] }];
+
+  if (noteType === 'income') {
+    const callStart = parseInt(document.getElementById('callStart').value) || 6;
+    const callFreq = parseInt(document.getElementById('callFreq').value) || 3;
+    const callMonths = new Set();
+    for (let m = callStart; m < months; m += callFreq) callMonths.add(m);
+
+    for (let m = freqMonths; m < months; m += freqMonths) {
+      const periodNum = m / freqMonths;
+      const label = freq === 'Monthly' ? `Mo ${m}` : freq === 'Quarterly' ? `Q${periodNum}` : `Yr ${periodNum}`;
+      const isCall = callMonths.has(m);
+      events.push({ month: m, type: isCall ? 'coupon-call' : 'coupon', label, sub: isCall ? 'Coupon + Call?' : 'Coupon' });
+      callMonths.delete(m);
+    }
+    callMonths.forEach(m => {
+      if (m < months) events.push({ month: m, type: 'call', label: `Mo ${m}`, sub: 'Call obs.' });
+    });
+    events.sort((a, b) => a.month - b.month);
+  }
+
+  const maturitySub = noteType === 'growth' ? `${participation}% participation paid`
+    : noteType === 'income' ? 'Final coupon + principal'
+    : noteType === 'digital' ? 'Digital return or 0%'
+    : 'Protected principal + upside';
+  events.push({ month: months, type: 'maturity', label: termStr, sub: maturitySub });
+
+  const totalW = 340, trackY = 56, leftPad = 20, rightPad = 20;
+  const trackW = totalW - leftPad - rightPad;
+  const svgEvents = events.map(ev => ({ ...ev, x: leftPad + (months === 0 ? 0 : ev.month / months) * trackW }));
+
+  const colStart = '#0a1f3c', colCoupon = '#b8973a', colCall = '#6b3ab8', colCouponCall = '#2980b9', colMaturity = '#1a6b3a';
+
+  const dotsSVG = svgEvents.map(ev => {
+    const col = ev.type === 'start' ? colStart : ev.type === 'coupon' ? colCoupon : ev.type === 'call' ? colCall : ev.type === 'coupon-call' ? colCouponCall : colMaturity;
+    const r = ev.type === 'maturity' ? 8 : ev.type === 'start' ? 7 : ev.type === 'coupon-call' ? 6 : 5;
+    const dash = ev.type === 'call' ? `stroke-dasharray="2 1"` : '';
+    return `<circle cx="${ev.x.toFixed(1)}" cy="${trackY}" r="${r}" fill="${col}" stroke="white" stroke-width="1.5" ${dash}/>`;
+  }).join('');
+
+  const labelsSVG = svgEvents.map((ev, i) => {
+    const col = ev.type === 'start' ? colStart : ev.type === 'coupon' ? colCoupon : ev.type === 'call' ? colCall : ev.type === 'coupon-call' ? colCouponCall : colMaturity;
+    const below = (ev.type === 'coupon' || ev.type === 'coupon-call' || ev.type === 'call') && i % 2 === 0;
+    const labelY = below ? trackY + 20 : trackY - 14;
+    const subY = below ? trackY + 29 : trackY - 6;
+    const anchor = ev.x < 35 ? 'start' : ev.x > totalW - 35 ? 'end' : 'middle';
+    return `
+      <text x="${ev.x.toFixed(1)}" y="${labelY}" text-anchor="${anchor}" font-family="Lato,sans-serif" font-size="8.5" font-weight="700" fill="${col}">${ev.label}</text>
+      <text x="${ev.x.toFixed(1)}" y="${subY}" text-anchor="${anchor}" font-family="Lato,sans-serif" font-size="7" fill="#9c9890">${ev.sub}</text>`;
+  }).join('');
+
+  const svgHeight = noteType === 'income' && freqMonths <= 3 ? 115 : 95;
+  let legendSVG = '';
+  if (noteType === 'income') {
+    const ly = svgHeight - 18;
+    legendSVG = `
+      <circle cx="20" cy="${ly}" r="4" fill="${colCoupon}"/>
+      <text x="27" y="${ly + 3}" font-family="Lato,sans-serif" font-size="7" fill="#9c9890">Coupon</text>
+      <circle cx="78" cy="${ly}" r="4" fill="${colCouponCall}"/>
+      <text x="85" y="${ly + 3}" font-family="Lato,sans-serif" font-size="7" fill="#9c9890">Coupon + Call obs.</text>
+      <circle cx="195" cy="${ly}" r="4" fill="${colMaturity}"/>
+      <text x="202" y="${ly + 3}" font-family="Lato,sans-serif" font-size="7" fill="#9c9890">Maturity</text>`;
+  }
+
+  const footerY = noteType === 'income' ? svgHeight - 6 : svgHeight - 4;
+  document.getElementById('timeline-diagram').innerHTML = `
+    <svg viewBox="0 0 ${totalW} ${svgHeight}" xmlns="http://www.w3.org/2000/svg" style="width:100%; display:block;">
+      <line x1="${leftPad}" y1="${trackY}" x2="${leftPad + trackW}" y2="${trackY}" stroke="#ddd9d2" stroke-width="2" stroke-linecap="round"/>
+      <line x1="${leftPad}" y1="${trackY}" x2="${(leftPad + trackW).toFixed(1)}" y2="${trackY}" stroke="#b8973a" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" opacity="0.35"/>
+      ${labelsSVG}${dotsSVG}${legendSVG}
+      <text x="${leftPad}" y="${footerY}" font-family="Lato,sans-serif" font-size="6.5" fill="#b8b4ad">${barrierFooter}</text>
+    </svg>`;
+  document.getElementById('timeline-wrap').style.display = 'block';
+}
+
+function buildCouponCalendar() {
+  // Only called for non-income notes now; kept intact for completeness
+  const months = getTermMonths();
+  const coupon = parseFloat(document.getElementById('coupon').value) || 10;
+  const freq = document.getElementById('couponFreq').value;
+  const couponType = document.getElementById('couponType').value;
+  const freqMonths = freq === 'Monthly' ? 1 : freq === 'Quarterly' ? 3 : 12;
+  const termYears = months / 12;
+  const totalPayments = Math.floor(months / freqMonths);
+  const perPayment = parseFloat((coupon * termYears / totalPayments).toFixed(4));
+  const callStart = parseInt(document.getElementById('callStart').value) || 6;
+  const callFreqMonths = parseInt(document.getElementById('callFreq').value) || 3;
+  const couponBarrier = parseInt(document.getElementById('couponBarrierLevel').value) || 20;
+  const isConditional = couponType !== 'Unconditional (always paid)';
+  const isMemory = couponType === 'Memory coupon';
+
+  const callObs = new Set();
+  for (let m = callStart; m < months; m += callFreqMonths) callObs.add(m);
+
+  const payments = [];
+  for (let i = 1; i <= totalPayments; i++) {
+    const m = i * freqMonths;
+    const label = freq === 'Monthly' ? `Month ${m}` : freq === 'Quarterly' ? `Q${i} (Mo ${m})` : `Year ${i} (Mo ${m})`;
+    const isCall = callObs.has(m);
+    const isFinal = m >= months;
+    payments.push({ label, amount: perPayment, final: isFinal, call: isCall, month: m });
+  }
+  const totalCoupon = (perPayment * totalPayments).toFixed(2);
+
+  let html = '';
+  if (freq === 'Monthly') {
+    html = `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">`;
+    payments.forEach(p => {
+      const bg = p.final ? '#0a1f3c' : p.call ? '#eef2fb' : '#f5edd8';
+      const col = p.final ? '#d4b05a' : p.call ? '#2254b5' : '#4a4743';
+      const subCol = p.final ? 'rgba(255,255,255,0.55)' : '#9c9890';
+      html += `<div style="background:${bg}; border-radius:7px; padding:8px 7px; text-align:center; border:${p.call && !p.final ? '1px solid #bed0f7' : '1px solid transparent'};">
+        <div style="font-size:0.63rem; color:${subCol}; font-weight:700; letter-spacing:0.04em;">${p.label.replace('Month ','Mo ')}</div>
+        <div style="font-size:0.85rem; font-weight:700; color:${col}; margin-top:2px;">${perPayment.toFixed(2)}%</div>
+        ${p.final ? `<div style="font-size:0.55rem; color:rgba(212,176,90,0.8); margin-top:1px;">+ Principal</div>` : ''}
+        ${p.call && !p.final ? `<div style="font-size:0.55rem; color:#2254b5; margin-top:1px;">📞 Call obs.</div>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  } else {
+    html = `<div style="overflow-x:auto; border-radius:8px; border:1px solid var(--gray-200);">
+      <table style="width:100%; border-collapse:collapse; font-size:0.78rem; background:var(--white);">
+        <thead><tr style="background:var(--navy);">
+          <th style="padding:8px 10px; text-align:left; color:var(--gold-light); font-weight:700; font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">Period</th>
+          <th style="padding:8px 10px; text-align:right; color:var(--gold-light); font-weight:700; font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">Coupon</th>
+          <th style="padding:8px 10px; text-align:center; color:var(--gold-light); font-weight:700; font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">Call Obs.</th>
+          <th style="padding:8px 10px; text-align:right; color:var(--gold-light); font-weight:700; font-size:0.65rem; letter-spacing:0.08em; text-transform:uppercase;">Principal</th>
+        </tr></thead>
+        <tbody>`;
+    payments.forEach((p, i) => {
+      const rowBg = p.final ? '#f0f4ea' : p.call ? '#f0f4fb' : (i % 2 === 0 ? '#ffffff' : '#f8f7f4');
+      const isFinalStyle = p.final ? 'font-weight:700; color:#0a1f3c;' : '';
+      html += `<tr style="background:${rowBg}; border-bottom:1px solid #f0ede8;">
+        <td style="padding:8px 10px; ${isFinalStyle}">${p.label}${p.final ? ' ★' : ''}</td>
+        <td style="padding:8px 10px; text-align:right; color:#1a6b3a; font-weight:700;">${isConditional ? `${perPayment.toFixed(2)}%*` : `${perPayment.toFixed(2)}%`}</td>
+        <td style="padding:8px 10px; text-align:center;">${p.call && !p.final ? '<span style="font-size:0.7rem; background:#e8eefa; color:#2254b5; border-radius:4px; padding:2px 6px; font-weight:700;">📞 Yes</span>' : '<span style="color:#d0ccc7; font-size:0.75rem;">—</span>'}</td>
+        <td style="padding:8px 10px; text-align:right; color:${p.final ? '#0a1f3c' : '#9c9890'}; font-weight:${p.final ? '700' : '400'};">${p.final ? 'Returned' : '—'}</td>
+      </tr>`;
+    });
+    html += `<tr style="background:#0a1f3c;"><td style="padding:8px 10px; color:#d4b05a; font-weight:700; font-size:0.72rem; letter-spacing:0.06em;">TOTAL COUPON</td><td style="padding:8px 10px; text-align:right; color:#d4b05a; font-weight:700;">${totalCoupon}%${isConditional ? '*' : ''}</td><td></td><td></td></tr>
+        </tbody></table></div>`;
+  }
+
+  let notes = `<div style="margin-top:8px; display:flex; flex-direction:column; gap:5px;">`;
+  notes += `<div style="font-size:0.67rem; color:var(--gray-700); background:var(--blue-pale); border-left:3px solid #2254b5; border-radius:0 5px 5px 0; padding:6px 9px; font-weight:300;"><strong style="font-weight:700; color:#2254b5;">📞 Call Feature:</strong> Beginning Month ${callStart}, the issuer may call this note at each ${callFreqMonths === 1 ? 'monthly' : callFreqMonths === 3 ? 'quarterly' : 'semi-annual'} observation date if the index is at or above its initial level.</div>`;
+  if (isConditional) {
+    notes += `<div style="font-size:0.67rem; color:var(--gray-700); background:var(--gold-pale); border-left:3px solid var(--gold); border-radius:0 5px 5px 0; padding:6px 9px; font-weight:300;"><strong style="font-weight:700; color:var(--gold);">* Coupon Barrier (-${couponBarrier}%):</strong> Coupons are ${isMemory ? 'deferred' : 'forfeited'} if the index falls below -${couponBarrier}% at any observation date.${isMemory ? ' Under the memory feature, any missed coupons accumulate and are paid in full at the next observation date when the barrier condition is met.' : ''}</div>`;
+  }
+  notes += `</div>`;
+
+  document.getElementById('coupon-calendar').innerHTML = html + notes;
+  document.getElementById('coupon-calendar-wrap').style.display = 'block';
+}
+
+function exportPDF(mailtoURL, clientName) {
+  const titleText    = document.getElementById('chart-title-text').textContent;
+  const subtitleText = document.getElementById('chart-subtitle-text').textContent;
+  const dateStr      = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  function hdr() {
+    return '<div class="ph-header">'
+      + '<div><div class="ph-wordmark">SOLTIS <span>INVESTMENT ADVISORS</span></div></div>'
+      + '<div style="text-align:right"><div class="ph-badge">Structured Notes</div>'
+      + '<div class="ph-date">' + dateStr + '</div></div>'
+      + '</div><div class="ph-gold-bar"></div>';
+  }
+  function ftr() {
+    return '<div class="ph-footer"><div class="ph-footer-text">Soltis Investment Advisors &nbsp;&middot;&nbsp; soltisadvisors.com &nbsp;&middot;&nbsp; Registered Investment Adviser</div></div>';
+  }
+  function sec(label) {
+    return '<div class="ph-section"><div class="ph-section-bar"></div><div class="ph-section-text">' + label + '</div><div class="ph-section-rule"></div></div>';
+  }
+  function cImg(id, lbl) {
+    var c = document.getElementById(id);
+    if (!c) return '';
+    try {
+      return '<div class="ph-chart-wrap"><div class="ph-chart-label">' + lbl + '</div>'
+           + '<img class="ph-chart-img" src="' + c.toDataURL('image/png', 0.98) + '"/></div>';
+    } catch(e) { return ''; }
+  }
+  function tRow(label, val) {
+    return '<div class="ph-terms-row"><span class="ph-terms-label">' + label + '</span><span class="ph-terms-val">' + val + '</span></div>';
+  }
+
+  var mode = document.getElementById('underlyingType').value;
+  var modeLabel = mode === 'worstof' ? 'Worst-of Basket' : mode === 'basket' ? 'Equal-Weight Basket' : 'Single Index';
+  var underlying = getUnderlyingLabel();
+  var termsHTML = '<div class="ph-terms"><div class="ph-terms-header">Key Terms</div>'
+    + tRow('Underlying', underlying)
+    + tRow('Structure', modeLabel);
+
+  var bodyHTML = '';
+
+  if (currentType === 'income') {
+    var coupon     = parseFloat(document.getElementById('coupon').value) || 10;
+    var termStr    = document.getElementById('term').value;
+    var termYears  = termStr === '13 Months' ? 13/12 : parseFloat(termStr) || 2;
+    var totalCoup  = (coupon * termYears).toFixed(2);
+    var cBarrier   = document.getElementById('couponBarrierLevel').value;
+    var pBarrier   = document.getElementById('barrierLevel').value;
+    var pBType     = document.getElementById('barrierType').value;
+    var couponType = document.getElementById('couponType').value;
+    var isMemory   = couponType === 'Memory coupon';
+    var isCond     = couponType !== 'Unconditional (always paid)';
+
+    termsHTML += tRow('Term', termStr)
+      + tRow('Annual Coupon', coupon + '%')
+      + tRow('Coupon Frequency', document.getElementById('couponFreq').value)
+      + tRow('Coupon Type', couponType)
+      + tRow('Coupon Barrier', '-' + cBarrier + '%')
+      + tRow('Principal Barrier', '-' + pBarrier + '% (' + (pBType === 'buffer' ? 'buffer' : 'hard barrier') + ')')
+      + tRow('First Call', 'Month ' + document.getElementById('callStart').value);
+    termsHTML += '</div>';
+    bodyHTML += sec('Barrier Zones');
+    bodyHTML += '<div class="ph-zone ph-zone-green"><div class="ph-zone-bar"></div><div class="ph-zone-body">'
+      + '<div class="ph-zone-title">&#10003; Coupons Paid &middot; Principal Protected</div>'
+      + '<div class="ph-zone-desc">Index above -' + cBarrier + '% &mdash; coupons earned each period, principal safe</div></div></div>';
+    bodyHTML += '<div class="ph-zone ph-zone-amber"><div class="ph-zone-bar"></div><div class="ph-zone-body">'
+      + '<div class="ph-zone-title">&#9208; Coupons ' + (isMemory ? 'Deferred' : 'Paused') + ' &middot; Principal Protected</div>'
+      + '<div class="ph-zone-desc">Index between -' + cBarrier + '% and -' + pBarrier + '% &mdash; ' + (isMemory ? 'coupons accumulate and pay when barrier recovers' : 'coupons forfeited') + ', principal safe</div></div></div>';
+    bodyHTML += '<div class="ph-zone ph-zone-red"><div class="ph-zone-bar"></div><div class="ph-zone-body">'
+      + '<div class="ph-zone-title">&#9888; Coupons Paused &middot; Principal at Risk</div>'
+      + '<div class="ph-zone-desc">Index below -' + pBarrier + '% at maturity &mdash; principal loss applies below this level</div></div></div>';
+    bodyHTML += '<div class="ph-coupon-pill">Total coupon if fully earned: ' + totalCoup + '%' + (isCond ? '*' : '') + '</div>';
+
+    bodyHTML += sec('Hypothetical Scenarios');
+    var scens = [{l:'Strong Bull',i:50},{l:'Moderate Bull',i:25},{l:'Mild Bull',i:10},{l:'Flat',i:0},
+                 {l:'Mild Decline',i:-10},{l:'Moderate Decline',i:-20},{l:'Bear Market',i:-35},{l:'Severe Bear',i:-50}];
+    var fmt = function(v) { return (v >= 0 ? '+' : '') + parseFloat(v).toFixed(1) + '%'; };
+    bodyHTML += '<table class="ph-table"><thead><tr><th>Scenario</th><th>Index</th><th>Coupon</th><th>Principal</th><th>Total</th><th>Zone</th></tr></thead><tbody>';
+    scens.forEach(function(s) {
+      var eff = parseFloat(getEffectiveIndexReturn(s.i).toFixed(1));
+      var ce  = (!isCond || eff >= -parseFloat(cBarrier)) ? coupon * termYears : 0;
+      var pr  = 0;
+      if (eff < -parseFloat(pBarrier)) pr = pBType === 'buffer' ? parseFloat((eff + parseFloat(pBarrier)).toFixed(1)) : parseFloat(eff.toFixed(1));
+      var tot = parseFloat((ce + pr).toFixed(1));
+      var zone = eff >= -parseFloat(cBarrier) ? '&#10003; Paid' : eff >= -parseFloat(pBarrier) ? '&#9208; Paused' : '&#9888; Risk';
+      var zc   = eff >= -parseFloat(cBarrier) ? '#1a6b3a' : eff >= -parseFloat(pBarrier) ? '#7a5a10' : '#8b1a1a';
+      bodyHTML += '<tr>'
+        + '<td>' + s.l + '</td>'
+        + '<td style="color:' + (eff >= 0 ? '#1a6b3a' : '#8b1a1a') + '">' + fmt(eff) + '</td>'
+        + '<td style="color:' + (ce > 0 ? '#1a6b3a' : '#9c9890') + '">' + (ce > 0 ? fmt(ce) : '&mdash;') + '</td>'
+        + '<td style="color:' + (pr < 0 ? '#8b1a1a' : '#9c9890') + '">' + (pr < 0 ? fmt(pr) : '&mdash;') + '</td>'
+        + '<td style="color:' + (tot > 0 ? '#1a6b3a' : tot < 0 ? '#8b1a1a' : '#4a4743') + '">' + fmt(tot) + '</td>'
+        + '<td style="color:' + zc + ';font-weight:700">' + zone + '</td>'
+        + '</tr>';
+    });
+    bodyHTML += '</tbody></table>';
+    if (isCond) bodyHTML += '<div style="font-size:6.5pt;color:#9c9890;margin-bottom:3mm;">* ' + (isMemory ? 'Memory coupon — missed payments accumulate and pay when barrier recovers.' : 'Conditional — forfeited if index below barrier at observation date.') + '</div>';
+
+  } else if (currentType === 'growth' || currentType === 'digital') {
+    var termStr2 = document.getElementById('term').value;
+    var bLevel   = document.getElementById('barrierLevelOther').value;
+    var bType2   = document.getElementById('barrierTypeOther').value;
+    if (currentType === 'growth') {
+      termsHTML += tRow('Term', termStr2) + tRow('Participation', document.getElementById('participation').value + '%') + tRow('Downside Protection', bLevel + '% ' + (bType2 === 'buffer' ? 'buffer' : 'barrier'));
+    } else {
+      termsHTML += tRow('Term', termStr2) + tRow('Digital Return', document.getElementById('digitalReturn').value + '%') + tRow('Trigger', document.getElementById('digitalThreshold').value + '%') + tRow('Downside Protection', bLevel + '% ' + (bType2 === 'buffer' ? 'buffer' : 'barrier'));
+    }
+    termsHTML += '</div>';
+    bodyHTML += sec('Payoff Diagram');
+    bodyHTML += cImg('payoffChart', 'Note Return vs. Index Return');
+    bodyHTML += sec('Hypothetical Scenarios');
+    var scens2 = [{l:'Strong Bull',i:50},{l:'Moderate Bull',i:25},{l:'Mild Bull',i:10},{l:'Flat',i:0},
+                  {l:'Mild Decline',i:-10},{l:'Moderate Decline',i:-20},{l:'Bear Market',i:-35},{l:'Severe Bear',i:-50}];
+    var fmt2 = function(v) { return (v >= 0 ? '+' : '') + parseFloat(v).toFixed(1) + '%'; };
+    var idxLbl = mode === 'worstof' ? 'Worst-of' : mode === 'basket' ? 'Basket Avg' : 'Index';
+    bodyHTML += '<table class="ph-table"><thead><tr><th>Scenario</th><th>' + idxLbl + '</th><th>Note Return</th><th>Advantage</th></tr></thead><tbody>';
+    scens2.forEach(function(s) {
+      var eff2  = parseFloat(getEffectiveIndexReturn(s.i).toFixed(1));
+      var note2 = parseFloat(getNoteReturn(s.i).toFixed(1));
+      var adv2  = parseFloat((note2 - eff2).toFixed(1));
+      bodyHTML += '<tr>'
+        + '<td>' + s.l + '</td>'
+        + '<td style="color:' + (eff2 >= 0 ? '#1a6b3a' : '#8b1a1a') + '">' + fmt2(eff2) + '</td>'
+        + '<td style="color:' + (note2 > 0 ? '#1a6b3a' : note2 < 0 ? '#8b1a1a' : '#4a4743') + '">' + fmt2(note2) + '</td>'
+        + '<td style="color:' + (adv2 > 0 ? '#1a6b3a' : adv2 < 0 ? '#8b1a1a' : '#9c9890') + '">' + (adv2 > 0 ? '&#9650; ' : adv2 < 0 ? '&#9660; ' : '') + fmt2(adv2) + '</td>'
+        + '</tr>';
+    });
+    bodyHTML += '</tbody></table>';
+
+  } else if (currentType === 'principal') {
+    var ppCoupon  = document.getElementById('ppCoupon').value;
+    var ppTerm    = document.getElementById('ppFullTerm').value;
+    var ppTrigger = document.getElementById('ppCallTrigger').value;
+    var ppProt    = document.getElementById('protectionLevel').value;
+    termsHTML += tRow('Full Term (if not called)', ppTerm + ' Years')
+      + tRow('Year 1 Assessment', 'Month 12')
+      + tRow('Year 1 Coupon (if called)', ppCoupon + '%')
+      + tRow('Call Trigger', 'Index >= ' + (ppTrigger >= 0 ? '+' : '') + ppTrigger + '% at Year 1')
+      + tRow('Principal Protection', ppProt + '%')
+      + tRow('Upside Participation (Path B)', '100%');
+    termsHTML += '</div>';
+    bodyHTML += sec('Path A — Called at Year 1 (Index Up)');
+    bodyHTML += '<div class="ph-path-banner ph-path-a"><div class="ph-path-banner-bar"></div>'
+      + '<div class="ph-path-banner-body">If index >= ' + (ppTrigger >= 0 ? '+' : '') + ppTrigger + '% at Year 1: receive 100% principal + ' + ppCoupon + '% coupon. Note terminates.</div></div>';
+    bodyHTML += cImg('ppChartA', 'Path A — Note Return if Called at Year 1');
+    bodyHTML += sec('Path B — Extended to Maturity');
+    bodyHTML += '<div class="ph-path-banner ph-path-b"><div class="ph-path-banner-bar"></div>'
+      + '<div class="ph-path-banner-body">If not called: extends to Year ' + ppTerm + ' with ' + ppProt + '% principal protection + 100% upside. No coupon.</div></div>';
+    bodyHTML += cImg('ppChartB', 'Path B — Note Return at Maturity');
+  } else {
+    termsHTML += '</div>';
+  }
+
+  if (!bodyHTML.includes('ph-terms')) bodyHTML = termsHTML + bodyHTML;
+  else bodyHTML = termsHTML + bodyHTML;
+
+  var disc = '<div class="ph-disc"><div class="ph-disc-title">Important Disclosures</div>'
+    + '<div class="ph-disc-body">This illustration is for educational and informational purposes only and does not constitute investment advice, an offer to sell, or a solicitation to buy any security. Structured notes involve significant risks including potential loss of principal (except where noted), limited liquidity, credit risk of the issuing institution, and complex payout structures. Past performance is not indicative of future results. Returns shown are hypothetical based on terms entered; actual returns will vary. Not FDIC insured. Not bank deposits. Soltis Investment Advisors is a Registered Investment Adviser. Please read all offering documents carefully before investing.</div></div>';
+
+  var heroHTML = '<div class="ph-hero"><div class="ph-hero-title">' + titleText + '</div>'
+    + '<div class="ph-hero-sub">' + subtitleText + '</div>'
+    + '<div class="ph-hero-note">Hypothetical Illustration &mdash; For Informational Purposes Only</div></div>';
+
+  var pageContent = hdr() + heroHTML + '<div class="ph-body">' + sec('Note Terms') + bodyHTML + disc + '</div>' + ftr();
+
+  var css = '<style>'
+    + '* { box-sizing:border-box; margin:0; padding:0; }'
+    + 'body { font-family:Lato,Arial,sans-serif; background:#fff; color:#1a1714; }'
+    + '@page { size:A4 portrait; margin:0; }'
+    + '@media print { * { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; } .no-print { display:none!important; } }'
+    + '.toolbar { position:fixed; top:0; left:0; right:0; z-index:999; background:#0a1f3c; padding:10px 20px; display:flex; align-items:center; justify-content:space-between; }'
+    + '.toolbar span { color:#d4b05a; font-size:13px; font-weight:700; }'
+    + '.toolbar button { background:#b8973a; color:#0a1f3c; border:none; border-radius:5px; padding:8px 20px; font-size:13px; font-weight:700; cursor:pointer; }'
+    + '.spacer { height:52px; }'
+    + '.page { width:210mm; margin:0 auto; }'
+    + '.ph-header { background:#0a1f3c; padding:8mm 14mm 6mm; display:flex; align-items:center; justify-content:space-between; }'
+    + '.ph-wordmark { font-size:15pt; font-weight:700; color:#d4b05a; letter-spacing:0.06em; }'
+    + '.ph-wordmark span { font-weight:300; font-size:9pt; letter-spacing:0.2em; color:rgba(255,255,255,0.4); }'
+    + '.ph-badge { font-size:6pt; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; background:rgba(184,151,58,0.18); color:#d4b05a; border:1px solid rgba(184,151,58,0.35); border-radius:12px; padding:3px 10px; }'
+    + '.ph-date { font-size:7pt; color:rgba(255,255,255,0.4); margin-top:4px; }'
+    + '.ph-gold-bar { height:2.5px; background:linear-gradient(90deg,#b8973a,#d4b05a,#b8973a); }'
+    + '.ph-hero { background:#0e1e38; padding:6mm 14mm 5mm; border-bottom:1px solid rgba(184,151,58,0.25); }'
+    + '.ph-hero-title { font-size:18pt; font-weight:700; color:#d4b05a; margin-bottom:2mm; }'
+    + '.ph-hero-sub { font-size:9pt; color:rgba(255,255,255,0.55); }'
+    + '.ph-hero-note { font-size:6pt; color:rgba(255,255,255,0.3); margin-top:2mm; letter-spacing:0.1em; text-transform:uppercase; }'
+    + '.ph-body { padding:5mm 14mm 14mm; }'
+    + '.ph-section { display:flex; align-items:center; gap:4mm; margin:5mm 0 3mm; }'
+    + '.ph-section-bar { width:3px; height:12px; background:#b8973a; border-radius:2px; flex-shrink:0; }'
+    + '.ph-section-text { font-size:7pt; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#0a1f3c; }'
+    + '.ph-section-rule { flex:1; height:1px; background:#e8e4de; }'
+    + '.ph-terms { border:1px solid #ddd9d2; border-radius:6px; overflow:hidden; margin-bottom:4mm; }'
+    + '.ph-terms-header { background:#0a1f3c; padding:3mm 4mm; font-size:7pt; font-weight:700; color:#d4b05a; letter-spacing:0.1em; text-transform:uppercase; }'
+    + '.ph-terms-row { display:flex; justify-content:space-between; align-items:center; padding:2.5mm 4mm; font-size:8pt; border-bottom:1px solid #f0ede8; }'
+    + '.ph-terms-row:last-child { border-bottom:none; }'
+    + '.ph-terms-row:nth-child(even) { background:#f8f7f4; }'
+    + '.ph-terms-label { color:#9c9890; font-weight:400; }'
+    + '.ph-terms-val { color:#0a1f3c; font-weight:700; }'
+    + '.ph-chart-wrap { border:1px solid #ddd9d2; border-radius:6px; overflow:hidden; margin-bottom:3mm; }'
+    + '.ph-chart-label { background:#f0ede8; padding:2mm 4mm; font-size:6.5pt; font-weight:700; color:#4a4743; letter-spacing:0.08em; text-transform:uppercase; }'
+    + '.ph-chart-img { width:100%; display:block; }'
+    + '.ph-zone { display:flex; align-items:stretch; border-radius:5px; overflow:hidden; margin-bottom:2mm; border-width:1px; border-style:solid; }'
+    + '.ph-zone-bar { width:4px; flex-shrink:0; }'
+    + '.ph-zone-body { padding:3mm 4mm; flex:1; }'
+    + '.ph-zone-title { font-size:8pt; font-weight:700; margin-bottom:1mm; }'
+    + '.ph-zone-desc { font-size:6.5pt; }'
+    + '.ph-zone-green { background:#e8f5ee; border-color:#a8d5bc; }'
+    + '.ph-zone-green .ph-zone-bar { background:#1a6b3a; }'
+    + '.ph-zone-green .ph-zone-title { color:#1a6b3a; }'
+    + '.ph-zone-green .ph-zone-desc { color:#2e7d52; }'
+    + '.ph-zone-amber { background:#fef9ec; border-color:#e8c96a; }'
+    + '.ph-zone-amber .ph-zone-bar { background:#b8973a; }'
+    + '.ph-zone-amber .ph-zone-title { color:#7a5a10; }'
+    + '.ph-zone-amber .ph-zone-desc { color:#9c7520; }'
+    + '.ph-zone-red { background:#fdf0f0; border-color:#e8b4b4; }'
+    + '.ph-zone-red .ph-zone-bar { background:#c0392b; }'
+    + '.ph-zone-red .ph-zone-title { color:#8b1a1a; }'
+    + '.ph-zone-red .ph-zone-desc { color:#a02020; }'
+    + '.ph-path-banner { display:flex; align-items:stretch; border-radius:5px; overflow:hidden; margin-bottom:2mm; }'
+    + '.ph-path-banner-bar { width:4px; flex-shrink:0; }'
+    + '.ph-path-banner-body { padding:3mm 4mm; flex:1; font-size:7.5pt; font-weight:700; }'
+    + '.ph-path-a { background:#e8f5ee; }'
+    + '.ph-path-a .ph-path-banner-bar { background:#1a6b3a; }'
+    + '.ph-path-a .ph-path-banner-body { color:#1a6b3a; }'
+    + '.ph-path-b { background:#e8eef8; }'
+    + '.ph-path-b .ph-path-banner-bar { background:#2254b5; }'
+    + '.ph-path-b .ph-path-banner-body { color:#2254b5; }'
+    + '.ph-coupon-pill { background:#f0ede8; border-radius:5px; padding:3mm 4mm; margin-bottom:3mm; font-size:8.5pt; font-weight:700; color:#0a1f3c; }'
+    + '.ph-table { width:100%; border-collapse:collapse; font-size:7.5pt; margin-bottom:3mm; }'
+    + '.ph-table thead tr { background:#0a1f3c; }'
+    + '.ph-table thead th { padding:2.5mm 3mm; color:#d4b05a; font-weight:700; font-size:6.5pt; letter-spacing:0.08em; text-transform:uppercase; text-align:left; }'
+    + '.ph-table thead th:not(:first-child) { text-align:right; }'
+    + '.ph-table tbody td { padding:2mm 3mm; border-bottom:1px solid #f0ede8; }'
+    + '.ph-table tbody td:not(:first-child) { text-align:right; font-weight:700; }'
+    + '.ph-table tbody tr:nth-child(even) { background:#f8f7f4; }'
+    + '.ph-disc { background:#e8eef8; border-left:3px solid #0a1f3c; border-radius:0 5px 5px 0; padding:4mm 4mm 4mm 5mm; margin-top:4mm; }'
+    + '.ph-disc-title { font-size:7.5pt; font-weight:700; color:#0a1f3c; margin-bottom:2mm; }'
+    + '.ph-disc-body { font-size:6pt; color:#4a4743; line-height:1.7; font-weight:300; }'
+    + '.ph-footer { background:#0a1f3c; padding:4mm 14mm; text-align:center; margin-top:8mm; }'
+    + '.ph-footer-text { font-size:6.5pt; color:#d4b05a; letter-spacing:0.08em; }'
+    + '</style>';
+
+  var outlookBtn = mailtoURL
+    ? '<a href="' + mailtoURL + '" style="background:#0078d4; color:#fff; border:none; border-radius:5px; padding:8px 18px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; margin-left:8px;">'
+      + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>'
+      + ' Open in Outlook</a>'
+    : '';
+
+  var forLabel = (clientName ? ' &mdash; For ' + clientName : '');
+
+  var fullHTML = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Soltis - ' + titleText + '</title>'
+    + '<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">'
+    + css + '</head><body>'
+    + '<div class="toolbar no-print">'
+    + '<span>SOLTIS INVESTMENT ADVISORS &mdash; ' + titleText + forLabel + '</span>'
+    + '<div style="display:flex;gap:0;">'
+    + '<button onclick="window.print()" style="background:#b8973a; color:#0a1f3c; border:none; border-radius:5px; padding:8px 18px; font-size:13px; font-weight:700; cursor:pointer;">&#8595; Save as PDF</button>'
+    + outlookBtn
+    + '</div>'
+    + '</div>'
+    + '<div class="spacer no-print"></div>'
+    + (mailtoURL ? '<div class="no-print" style="background:#e8f0fb; border-left:4px solid #0078d4; padding:10px 16px; margin:0 auto; width:210mm; font-family:Lato,Arial,sans-serif; font-size:12px; color:#1a3a6b;">'
+      + '<strong>Step 1:</strong> Click &ldquo;Save as PDF&rdquo; to save the file &nbsp;&nbsp;'
+      + '<strong>Step 2:</strong> Click &ldquo;Open in Outlook&rdquo; to compose the email &nbsp;&nbsp;'
+      + '<strong>Step 3:</strong> Attach the saved PDF before sending'
+      + '</div>' : '')
+    + '<div class="page">' + pageContent + '</div>'
+    + '</body></html>';
+
+  var blob = new Blob([fullHTML], { type: 'text/html' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'Soltis-' + titleText.replace(/\s+/g, '-') + '.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+}
+
+function showEmailModal() {
+  const modal = document.getElementById('email-modal');
+  modal.style.display = 'flex';
+  document.getElementById('email-client-name').focus();
+}
+
+function hideEmailModal() {
+  document.getElementById('email-modal').style.display = 'none';
+}
+
+// Close modal on backdrop click
+document.getElementById('email-modal').addEventListener('click', function(e) {
+  if (e.target === this) hideEmailModal();
+});
+
+function sendEmail() {
+  const clientName   = document.getElementById('email-client-name').value.trim();
+  const clientAddr   = document.getElementById('email-client-addr').value.trim();
+  const titleText    = document.getElementById('chart-title-text').textContent;
+  const subtitleText = document.getElementById('chart-subtitle-text').textContent;
+
+  const greeting = clientName ? 'Dear ' + clientName + ',' : 'Dear Valued Client,';
+
+  const noteDetails = (function() {
+    if (currentType === 'income') {
+      return 'Annual Coupon Rate: ' + document.getElementById('coupon').value + '%'
+        + '\nTerm: ' + document.getElementById('term').value
+        + '\nCoupon Barrier: -' + document.getElementById('couponBarrierLevel').value + '%'
+        + '\nPrincipal Barrier: -' + document.getElementById('barrierLevel').value + '%';
+    } else if (currentType === 'growth') {
+      return 'Participation Rate: ' + document.getElementById('participation').value + '%'
+        + '\nTerm: ' + document.getElementById('term').value
+        + '\nDownside Protection: ' + document.getElementById('barrierLevelOther').value + '%';
+    } else if (currentType === 'digital') {
+      return 'Digital Return: ' + document.getElementById('digitalReturn').value + '%'
+        + '\nTrigger: Index >= ' + document.getElementById('digitalThreshold').value + '%'
+        + '\nTerm: ' + document.getElementById('term').value;
+    } else if (currentType === 'principal') {
+      return 'Year 1 Coupon (if called): ' + document.getElementById('ppCoupon').value + '%'
+        + '\nCall Trigger: Index >= +' + document.getElementById('ppCallTrigger').value + '% at Year 1'
+        + '\nFull Term (if extended): ' + document.getElementById('ppFullTerm').value + ' Years'
+        + '\nPrincipal Protection: ' + document.getElementById('protectionLevel').value + '%';
+    }
+    return '';
+  })();
+
+  const emailBody =
+    greeting + '\n\n'
+    + 'I hope this message finds you well. As discussed, please find attached a structured note illustration prepared specifically for your review.\n\n'
+    + String.fromCharCode(9473).repeat(31) + '\n'
+    + titleText.toUpperCase() + '\n'
+    + subtitleText + '\n'
+    + String.fromCharCode(9473).repeat(31) + '\n\n'
+    + 'KEY TERMS\n'
+    + noteDetails + '\n\n'
+    + 'The attached illustration provides a detailed breakdown of how this note works across a range of market scenarios, including payoff diagrams and hypothetical return projections.\n\n'
+    + 'Please note that this is a hypothetical illustration for educational purposes only and does not constitute investment advice or a solicitation to buy any security. Actual results will vary. I would be happy to walk you through this in detail at your convenience.\n\n'
+    + 'Please do not hesitate to reach out with any questions.\n\n'
+    + 'Warm regards,\n\nSoltis Investment Advisors\nsoltisadvisors.com';
+
+  const subject   = 'Structured Note Illustration: ' + titleText;
+  const mailtoURL = 'mailto:' + encodeURIComponent(clientAddr)
+    + '?subject=' + encodeURIComponent(subject)
+    + '&body='    + encodeURIComponent(emailBody);
+
+  hideEmailModal();
+
+  // Download the file with the Outlook button embedded inside it
+  exportPDF(mailtoURL, clientName);
+}
+
+updateBarrierVisual();
+</script>
+</body>
+</html>

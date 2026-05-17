@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soltis — Advisor Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #0a1f3c; --navy-light: #122a50; --gold: #b8973a; --gold-light: #d4b05a;
+  --white: #ffffff; --offwhite: #f8f7f4; --gray-100: #f0ede8; --gray-200: #ddd9d2;
+  --gray-400: #9c9890; --gray-700: #4a4743; --text: #1a1714;
+  --green: #1a6b3a; --green-pale: #e8f5ee; --red: #8b1a1a; --red-pale: #f5e8e8;
+  --blue: #2254b5; --blue-pale: #e8eef8; --amber: #b8973a; --amber-pale: #fef9ec;
+  --radius: 10px; --shadow: 0 2px 16px rgba(10,31,60,0.10);
+}
+html, body { font-family: 'Lato', sans-serif; background: var(--offwhite); color: var(--text); min-height: 100vh; }
+
+/* ── AUTH ── */
+#auth-screen {
+  min-height: 100vh; background: var(--navy);
+  display: flex; align-items: center; justify-content: center; padding: 2rem;
+}
+.auth-card {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(184,151,58,0.25);
+  border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 380px;
+}
+.auth-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; color: var(--gold-light); letter-spacing: 0.05em; margin-bottom: 0.25rem; }
+.auth-sub { font-size: 0.7rem; color: rgba(255,255,255,0.4); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 2rem; }
+.auth-label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 5px; margin-top: 1rem; }
+.auth-input { width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.95rem; color: #fff; font-family: 'Lato', sans-serif; outline: none; }
+.auth-input:focus { border-color: var(--gold); }
+.btn-gold { width: 100%; background: var(--gold); color: var(--navy); border: none; border-radius: 6px; padding: 0.9rem; font-family: 'Lato', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; margin-top: 1.5rem; }
+.btn-gold:hover { background: var(--gold-light); }
+.auth-error { color: #f4a0a0; font-size: 0.78rem; margin-top: 0.75rem; text-align: center; min-height: 1.2em; }
+
+/* ── APP ── */
+#app { display: none; min-height: 100vh; }
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: 220px;
+  background: var(--navy); display: flex; flex-direction: column; z-index: 100;
+}
+.sidebar-logo { padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.sidebar-wordmark { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; color: var(--gold-light); letter-spacing: 0.04em; }
+.sidebar-sub { font-size: 0.58rem; color: rgba(255,255,255,0.35); letter-spacing: 0.18em; text-transform: uppercase; margin-top: 2px; }
+.sidebar-badge { display: inline-block; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(184,151,58,0.2); color: var(--gold-light); border: 1px solid rgba(184,151,58,0.3); border-radius: 10px; padding: 2px 8px; margin-top: 6px; }
+nav { flex: 1; padding: 1rem 0; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 0.75rem 1.25rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; color: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; }
+.nav-item:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.04); }
+.nav-item.active { color: var(--gold-light); border-left-color: var(--gold); background: rgba(184,151,58,0.08); }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.7; }
+.nav-item.active svg { opacity: 1; }
+.sidebar-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.06); }
+.btn-signout { width: 100%; background: none; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 0.6rem; font-family: 'Lato', sans-serif; font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.4); cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase; }
+.btn-signout:hover { border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.65); }
+
+.main { margin-left: 220px; padding: 2rem; min-height: 100vh; }
+.page { display: none; }
+.page.active { display: block; }
+
+.page-header { margin-bottom: 1.75rem; }
+.page-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; color: var(--navy); }
+.page-sub { font-size: 0.8rem; color: var(--gray-400); margin-top: 3px; }
+
+/* Stats row */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+.stat-box { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); }
+.stat-box-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 6px; }
+.stat-box-val { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; color: var(--navy); }
+.stat-box-sub { font-size: 0.72rem; color: var(--gray-400); margin-top: 3px; }
+
+/* Cards */
+.card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
+.card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; color: var(--navy); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+
+/* Form fields */
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 5px; }
+.field input, .field select, .field textarea { width: 100%; background: var(--offwhite); border: 1px solid var(--gray-200); border-radius: 6px; padding: 0.65rem 0.85rem; font-family: 'Lato', sans-serif; font-size: 0.9rem; color: var(--text); outline: none; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--navy); background: var(--white); }
+.field textarea { resize: vertical; min-height: 80px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.field-hint { font-size: 0.67rem; color: var(--gray-400); margin-top: 4px; }
+.divider { height: 1px; background: var(--gray-100); margin: 1.25rem 0; }
+.section-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 0.75rem; }
+
+/* Buttons */
+.btn-primary { background: var(--navy); color: var(--white); border: none; border-radius: 7px; padding: 0.75rem 1.5rem; font-family: 'Lato', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.btn-primary:hover { background: var(--navy-light); }
+.btn-secondary { background: var(--white); color: var(--navy); border: 1.5px solid var(--gray-200); border-radius: 7px; padding: 0.65rem 1.25rem; font-family: 'Lato', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.btn-secondary:hover { border-color: var(--navy); }
+.btn-success { background: var(--green); color: var(--white); border: none; border-radius: 7px; padding: 0.65rem 1.25rem; font-family: 'Lato', sans-serif; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+.btn-danger { background: var(--red); color: var(--white); border: none; border-radius: 7px; padding: 0.65rem 1.25rem; font-family: 'Lato', sans-serif; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+.btn-sm { padding: 0.4rem 0.85rem; font-size: 0.68rem; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--gray-200); }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: var(--white); }
+thead tr { background: var(--navy); }
+thead th { padding: 10px 14px; text-align: left; color: var(--gold-light); font-weight: 700; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+tbody td { padding: 10px 14px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--offwhite); }
+tbody tr:nth-child(even) { background: #fafaf8; }
+tbody tr:nth-child(even):hover { background: var(--offwhite); }
+
+/* Badges */
+.badge { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.badge-green { background: var(--green-pale); color: var(--green); }
+.badge-red { background: var(--red-pale); color: var(--red); }
+.badge-amber { background: var(--amber-pale); color: #7a5a10; }
+.badge-blue { background: var(--blue-pale); color: var(--blue); }
+.badge-gray { background: var(--gray-100); color: var(--gray-400); }
+
+/* Note type tag */
+.type-tag { display: inline-flex; align-items: center; gap: 5px; border-radius: 5px; padding: 3px 9px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.type-income { background: #fef9ec; color: #7a5a10; }
+.type-growth { background: var(--green-pale); color: var(--green); }
+.type-digital { background: var(--blue-pale); color: var(--blue); }
+.type-principal { background: var(--red-pale); color: var(--red); }
+
+/* Toast */
+.toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--navy); color: var(--white); border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 0.82rem; font-weight: 700; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 999; display: none; border-left: 4px solid var(--gold); }
+.toast.show { display: block; }
+.toast.error { border-left-color: #c0392b; }
+
+/* Type-specific fields */
+.type-fields { display: none; }
+.type-fields.visible { display: block; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--gray-400); }
+.empty-state-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.empty-state-text { font-size: 0.9rem; }
+
+/* Action row */
+.action-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">SOLTIS</div>
+    <div class="auth-sub">Advisor Dashboard</div>
+    <label class="auth-label">Email</label>
+    <input class="auth-input" type="email" id="auth-email" placeholder="your@email.com" autocomplete="email">
+    <label class="auth-label">Password</label>
+    <input class="auth-input" type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn-gold" onclick="signIn()">Sign In</button>
+    <div class="auth-error" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-wordmark">SOLTIS</div>
+      <div class="sidebar-sub">Investment Advisors</div>
+      <div class="sidebar-badge">Advisor Portal</div>
+    </div>
+    <nav>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('notes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Notes
+      </div>
+      <div class="nav-item" onclick="showPage('post-note')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Post New Note
+      </div>
+      <div class="nav-item" onclick="showPage('submissions')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Submissions
+      </div>
+      <div class="nav-item" onclick="showPage('clients')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Clients
+      </div>
+      <div class="nav-item" onclick="showPage('add-client')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        Add Client
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:0.68rem; color:rgba(255,255,255,0.3); margin-bottom:8px;" id="sidebar-user"></div>
+      <button class="btn-signout" onclick="signOut()">Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Welcome back — here's what's happening</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-box-label">Active Notes</div>
+          <div class="stat-box-val" id="stat-notes">—</div>
+          <div class="stat-box-sub">Currently published</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Pending Submissions</div>
+          <div class="stat-box-val" id="stat-submissions">—</div>
+          <div class="stat-box-sub">Awaiting your review</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Total Clients</div>
+          <div class="stat-box-val" id="stat-clients">—</div>
+          <div class="stat-box-sub">Active in portal</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Submissions
+          <button class="btn-secondary btn-sm" onclick="showPage('submissions')">View All</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Client</th><th>Note</th><th>Amount</th><th>Date</th><th>Status</th>
+            </tr></thead>
+            <tbody id="recent-submissions-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:2rem; color:var(--gray-400);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTES LIST -->
+    <div class="page" id="page-notes">
+      <div class="page-header">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div class="page-title">Structured Notes</div>
+            <div class="page-sub">All notes you have posted</div>
+          </div>
+          <button class="btn-primary" onclick="showPage('post-note')">+ Post New Note</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Title</th><th>Type</th><th>Underlying</th><th>Term</th><th>Deadline</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="notes-tbody">
+              <tr><td colspan="7" style="text-align:center; padding:2rem; color:var(--gray-400);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST NOTE -->
+    <div class="page" id="page-post-note">
+      <div class="page-header">
+        <div class="page-title">Post New Note</div>
+        <div class="page-sub">Fill in the terms — clients will see this in their portal</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Core Details</div>
+        <div class="field">
+          <label>Note Title</label>
+          <input type="text" id="n-title" placeholder="e.g. S&P 500 Income Note — June 2025">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Note Type</label>
+            <select id="n-type" onchange="updateNoteTypeFields()">
+              <option value="income">Income Note</option>
+              <option value="growth">Growth Note</option>
+              <option value="digital">Digital Note</option>
+              <option value="principal">Principal Protection</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Underlying Index</label>
+            <input type="text" id="n-underlying" placeholder="e.g. S&P 500">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Term</label>
+            <input type="text" id="n-term" placeholder="e.g. 2 Years">
+          </div>
+          <div class="field">
+            <label>Issuer (optional)</label>
+            <input type="text" id="n-issuer" placeholder="e.g. Goldman Sachs">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Minimum Investment ($)</label>
+            <input type="number" id="n-min-investment" value="10000" min="0" step="1000">
+          </div>
+          <div class="field">
+            <label>Interest Deadline</label>
+            <input type="date" id="n-deadline">
+          </div>
+        </div>
+        <div class="field">
+          <label>Client-Facing Description</label>
+          <textarea id="n-description" placeholder="Brief description clients will see on the note card..."></textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- INCOME FIELDS -->
+        <div class="type-fields visible" id="nf-income">
+          <div class="section-label">Income Note Terms</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Annual Coupon Rate (%)</label>
+              <input type="number" id="n-coupon-rate" value="10" step="0.25">
+            </div>
+            <div class="field">
+              <label>Coupon Frequency</label>
+              <select id="n-coupon-frequency">
+                <option>Monthly</option>
+                <option selected>Quarterly</option>
+                <option>Annual</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Coupon Type</label>
+            <select id="n-coupon-type">
+              <option>Unconditional (always paid)</option>
+              <option>Conditional on barrier</option>
+              <option selected>Memory coupon</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Coupon Barrier (%)</label>
+              <input type="number" id="n-coupon-barrier" value="20" step="5">
+              <div class="field-hint">Coupons pause if index drops below this</div>
+            </div>
+            <div class="field">
+              <label>Principal Barrier (%)</label>
+              <input type="number" id="n-principal-barrier" value="30" step="5">
+              <div class="field-hint">Principal at risk only below this</div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Barrier Type</label>
+              <select id="n-barrier-type">
+                <option value="barrier">Hard Barrier (cliff)</option>
+                <option value="buffer">Buffer (soft)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>First Call Date</label>
+              <select id="n-call-start">
+                <option value="6">Month 6</option>
+                <option value="3">Month 3</option>
+                <option value="12">Month 12</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Call Frequency</label>
+            <select id="n-call-frequency">
+              <option value="3">Quarterly</option>
+              <option value="1">Monthly</option>
+              <option value="6">Semi-annual</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- GROWTH FIELDS -->
+        <div class="type-fields" id="nf-growth">
+          <div class="section-label">Growth Note Terms</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Participation Rate (%)</label>
+              <input type="number" id="n-participation" value="100" step="5">
+            </div>
+            <div class="field">
+              <label>Downside Buffer (%)</label>
+              <input type="number" id="n-barrier-other" value="20" step="5">
+            </div>
+          </div>
+          <div class="field">
+            <label>Barrier Type</label>
+            <select id="n-barrier-type-other">
+              <option value="buffer">Buffer (soft)</option>
+              <option value="barrier">Hard Barrier (cliff)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- DIGITAL FIELDS -->
+        <div class="type-fields" id="nf-digital">
+          <div class="section-label">Digital Note Terms</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Digital Return (%)</label>
+              <input type="number" id="n-digital-return" value="25" step="2.5">
+            </div>
+            <div class="field">
+              <label>Trigger Threshold (%)</label>
+              <input type="number" id="n-digital-threshold" value="0" step="1">
+              <div class="field-hint">Index must finish at/above this</div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Downside Buffer (%)</label>
+              <input type="number" id="n-barrier-digital" value="20" step="5">
+            </div>
+            <div class="field">
+              <label>Barrier Type</label>
+              <select id="n-barrier-type-digital">
+                <option value="buffer">Buffer (soft)</option>
+                <option value="barrier">Hard Barrier</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRINCIPAL FIELDS -->
+        <div class="type-fields" id="nf-principal">
+          <div class="section-label">Principal Protection Terms</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Year 1 Coupon (%)</label>
+              <input type="number" id="n-pp-coupon" value="8" step="0.25">
+              <div class="field-hint">Paid if called at Year 1</div>
+            </div>
+            <div class="field">
+              <label>Call Trigger</label>
+              <select id="n-pp-call-trigger">
+                <option value="0">Index flat or up (≥ 0%)</option>
+                <option value="5">Index up ≥ 5%</option>
+                <option value="10">Index up ≥ 10%</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Full Term (years)</label>
+              <select id="n-pp-full-term">
+                <option value="3">3 Years</option>
+                <option value="4">4 Years</option>
+                <option value="5" selected>5 Years</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Protection Level (%)</label>
+              <input type="number" id="n-protection-level" value="100" step="5" min="80" max="100">
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="field">
+          <label>Internal Advisor Notes (not shown to clients)</label>
+          <textarea id="n-advisor-notes" placeholder="Pricing notes, source, trade details..."></textarea>
+        </div>
+
+        <div class="action-row" style="margin-top:1.25rem;">
+          <button class="btn-primary" onclick="postNote(false)">Save as Draft</button>
+          <button class="btn-success" onclick="postNote(true)">Publish to Clients</button>
+        </div>
+        <div id="post-note-msg" style="font-size:0.78rem; margin-top:0.75rem; min-height:1.2em;"></div>
+      </div>
+    </div>
+
+    <!-- SUBMISSIONS -->
+    <div class="page" id="page-submissions">
+      <div class="page-header">
+        <div class="page-title">Client Submissions</div>
+        <div class="page-sub">Interest submissions from your clients</div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Client</th><th>Note</th><th>Amount</th><th>Message</th><th>Date</th><th>Status</th><th>Action</th>
+            </tr></thead>
+            <tbody id="submissions-tbody">
+              <tr><td colspan="7" style="text-align:center; padding:2rem; color:var(--gray-400);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div class="page-title">Clients</div>
+            <div class="page-sub">Clients with portal access</div>
+          </div>
+          <button class="btn-primary" onclick="showPage('add-client')">+ Add Client</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Added</th>
+            </tr></thead>
+            <tbody id="clients-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:2rem; color:var(--gray-400);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD CLIENT -->
+    <div class="page" id="page-add-client">
+      <div class="page-header">
+        <div class="page-title">Add New Client</div>
+        <div class="page-sub">Creates their Supabase login and portal access</div>
+      </div>
+      <div class="card" style="max-width:520px;">
+        <div class="card-title">Client Details</div>
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="c-name" placeholder="John Smith">
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="c-email" placeholder="john@example.com">
+        </div>
+        <div class="field">
+          <label>Phone (optional)</label>
+          <input type="tel" id="c-phone" placeholder="+1 (555) 000-0000">
+        </div>
+        <div class="field">
+          <label>Temporary Password</label>
+          <input type="text" id="c-password" placeholder="They'll be prompted to change this">
+          <div class="field-hint">Share this with the client — they can change it after first login</div>
+        </div>
+        <div class="field">
+          <label>Internal Notes (optional)</label>
+          <textarea id="c-notes" placeholder="Account details, preferences..."></textarea>
+        </div>
+        <div class="action-row" style="margin-top:1.25rem;">
+          <button class="btn-primary" onclick="addClient()">Create Client Account</button>
+        </div>
+        <div id="add-client-msg" style="font-size:0.78rem; margin-top:0.75rem; min-height:1.2em;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://ijzbsrsaljxlsmpmgubu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqemJzcnNhbGp4bHNtcG1ndWJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NzAzMTYsImV4cCI6MjA5NDU0NjMxNn0.igY6V4sWFEdeHu5HvbID7JuA5Lduvz58czT8ZsNmQyk';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── AUTH ─────────────────────────────────────────────────────
+async function signIn() {
+  const email    = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const errEl    = document.getElementById('auth-error');
+  errEl.textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) { errEl.textContent = error.message; return; }
+  bootApp();
+}
+
+async function signOut() {
+  await sb.auth.signOut();
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+document.getElementById('auth-password').addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
+
+async function bootApp() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('sidebar-user').textContent = user.email;
+  loadDashboard();
+  loadNotes();
+  loadSubmissions();
+  loadClients();
+}
+
+// Check session on load
+sb.auth.getSession().then(({ data: { session } }) => {
+  if (session) bootApp();
+});
+
+// ── NAV ──────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navMap = { dashboard:'dashboard', notes:'notes', 'post-note':'post-note', submissions:'submissions', clients:'clients', 'add-client':'add-client' };
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().replace(/ /g,'-') === name || n.onclick?.toString().includes("'"+name+"'")) n.classList.add('active');
+  });
+}
+
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type ? ' '+type : '');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────
+async function loadDashboard() {
+  const [{ count: noteCount }, { count: pendingCount }, { count: clientCount }] = await Promise.all([
+    sb.from('notes').select('*', { count:'exact', head:true }).eq('is_published', true),
+    sb.from('submissions').select('*', { count:'exact', head:true }).eq('status', 'pending'),
+    sb.from('clients').select('*', { count:'exact', head:true }).eq('is_active', true),
+  ]);
+  document.getElementById('stat-notes').textContent       = noteCount ?? 0;
+  document.getElementById('stat-submissions').textContent = pendingCount ?? 0;
+  document.getElementById('stat-clients').textContent     = clientCount ?? 0;
+
+  const { data: recent } = await sb.from('submissions')
+    .select('*, clients(full_name), notes(title)')
+    .order('created_at', { ascending: false }).limit(5);
+
+  const tbody = document.getElementById('recent-submissions-tbody');
+  if (!recent?.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray-400);">No submissions yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = recent.map(s => `
+    <tr>
+      <td><strong>${s.clients?.full_name || '—'}</strong></td>
+      <td>${s.notes?.title || '—'}</td>
+      <td><strong>$${Number(s.amount).toLocaleString()}</strong></td>
+      <td>${new Date(s.created_at).toLocaleDateString()}</td>
+      <td>${statusBadge(s.status)}</td>
+    </tr>`).join('');
+}
+
+// ── NOTES ────────────────────────────────────────────────────
+async function loadNotes() {
+  const { data, error } = await sb.from('notes').select('*').order('created_at', { ascending: false });
+  const tbody = document.getElementById('notes-tbody');
+  if (!data?.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--gray-400);">No notes yet — post your first one!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(n => `
+    <tr>
+      <td><strong>${n.title}</strong></td>
+      <td>${typeBadge(n.note_type)}</td>
+      <td>${n.underlying}</td>
+      <td>${n.term}</td>
+      <td>${n.deadline ? new Date(n.deadline + 'T00:00:00').toLocaleDateString() : '—'}</td>
+      <td>
+        ${n.is_published ? '<span class="badge badge-green">Published</span>' : '<span class="badge badge-gray">Draft</span>'}
+        ${n.is_closed ? '<span class="badge badge-red" style="margin-left:4px;">Closed</span>' : ''}
+      </td>
+      <td>
+        <div class="action-row">
+          ${!n.is_published ? `<button class="btn-success btn-sm" onclick="publishNote('${n.id}')">Publish</button>` : ''}
+          ${n.is_published && !n.is_closed ? `<button class="btn-secondary btn-sm" onclick="closeNote('${n.id}')">Close</button>` : ''}
+          <button class="btn-danger btn-sm" onclick="deleteNote('${n.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function publishNote(id) {
+  await sb.from('notes').update({ is_published: true, published_at: new Date().toISOString() }).eq('id', id);
+  toast('Note published — clients can now see it'); loadNotes(); loadDashboard();
+}
+async function closeNote(id) {
+  await sb.from('notes').update({ is_closed: true }).eq('id', id);
+  toast('Note closed for new submissions'); loadNotes(); loadDashboard();
+}
+async function deleteNote(id) {
+  if (!confirm('Delete this note? This cannot be undone.')) return;
+  await sb.from('notes').delete().eq('id', id);
+  toast('Note deleted'); loadNotes(); loadDashboard();
+}
+
+// ── POST NOTE ────────────────────────────────────────────────
+function updateNoteTypeFields() {
+  const type = document.getElementById('n-type').value;
+  document.querySelectorAll('.type-fields').forEach(f => f.classList.remove('visible'));
+  document.getElementById('nf-' + type).classList.add('visible');
+}
+
+async function postNote(publish) {
+  const type = document.getElementById('n-type').value;
+  const msgEl = document.getElementById('post-note-msg');
+  msgEl.style.color = 'var(--gray-400)';
+  msgEl.textContent = 'Saving...';
+
+  const base = {
+    title:          document.getElementById('n-title').value.trim(),
+    note_type:      type,
+    underlying:     document.getElementById('n-underlying').value.trim(),
+    term:           document.getElementById('n-term').value.trim(),
+    issuer:         document.getElementById('n-issuer').value.trim() || null,
+    min_investment: parseFloat(document.getElementById('n-min-investment').value) || 10000,
+    deadline:       document.getElementById('n-deadline').value || null,
+    description:    document.getElementById('n-description').value.trim() || null,
+    advisor_notes:  document.getElementById('n-advisor-notes').value.trim() || null,
+    is_published:   publish,
+    published_at:   publish ? new Date().toISOString() : null,
+  };
+
+  if (!base.title || !base.underlying || !base.term) {
+    msgEl.style.color = 'var(--red)'; msgEl.textContent = 'Please fill in Title, Underlying, and Term.'; return;
+  }
+
+  if (type === 'income') Object.assign(base, {
+    coupon_rate:       parseFloat(document.getElementById('n-coupon-rate').value),
+    coupon_frequency:  document.getElementById('n-coupon-frequency').value,
+    coupon_type:       document.getElementById('n-coupon-type').value,
+    coupon_barrier:    parseFloat(document.getElementById('n-coupon-barrier').value),
+    principal_barrier: parseFloat(document.getElementById('n-principal-barrier').value),
+    barrier_type:      document.getElementById('n-barrier-type').value,
+    call_start:        document.getElementById('n-call-start').value,
+    call_frequency:    document.getElementById('n-call-frequency').value,
+  });
+  else if (type === 'growth') Object.assign(base, {
+    participation_rate: parseFloat(document.getElementById('n-participation').value),
+    barrier_level_other: parseFloat(document.getElementById('n-barrier-other').value),
+    barrier_type_other:  document.getElementById('n-barrier-type-other').value,
+  });
+  else if (type === 'digital') Object.assign(base, {
+    digital_return:    parseFloat(document.getElementById('n-digital-return').value),
+    digital_threshold: parseFloat(document.getElementById('n-digital-threshold').value),
+    barrier_level_other: parseFloat(document.getElementById('n-barrier-digital').value),
+    barrier_type_other:  document.getElementById('n-barrier-type-digital').value,
+  });
+  else if (type === 'principal') Object.assign(base, {
+    pp_coupon:        parseFloat(document.getElementById('n-pp-coupon').value),
+    pp_call_trigger:  parseFloat(document.getElementById('n-pp-call-trigger').value),
+    pp_full_term:     parseFloat(document.getElementById('n-pp-full-term').value),
+    protection_level: parseFloat(document.getElementById('n-protection-level').value),
+  });
+
+  const { error } = await sb.from('notes').insert(base);
+  if (error) { msgEl.style.color = 'var(--red)'; msgEl.textContent = 'Error: ' + error.message; return; }
+
+  msgEl.style.color = 'var(--green)';
+  msgEl.textContent = publish ? '✓ Note published — clients can see it now.' : '✓ Saved as draft.';
+  toast(publish ? 'Note published!' : 'Draft saved');
+  loadNotes(); loadDashboard();
+  setTimeout(() => { msgEl.textContent = ''; }, 4000);
+}
+
+// ── SUBMISSIONS ──────────────────────────────────────────────
+async function loadSubmissions() {
+  const { data } = await sb.from('submissions')
+    .select('*, clients(full_name, email), notes(title, note_type)')
+    .order('created_at', { ascending: false });
+
+  const tbody = document.getElementById('submissions-tbody');
+  if (!data?.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--gray-400);">No submissions yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(s => `
+    <tr>
+      <td>
+        <strong>${s.clients?.full_name || '—'}</strong><br>
+        <span style="font-size:0.72rem;color:var(--gray-400);">${s.clients?.email || ''}</span>
+      </td>
+      <td>
+        ${typeBadge(s.notes?.note_type)}<br>
+        <span style="font-size:0.75rem;">${s.notes?.title || '—'}</span>
+      </td>
+      <td><strong style="font-size:1rem;">$${Number(s.amount).toLocaleString()}</strong></td>
+      <td style="font-size:0.75rem;color:var(--gray-700);max-width:160px;">${s.client_message || '—'}</td>
+      <td style="font-size:0.75rem;">${new Date(s.created_at).toLocaleDateString()}</td>
+      <td>${statusBadge(s.status)}</td>
+      <td>
+        <select onchange="updateSubmissionStatus('${s.id}', this.value)" style="font-size:0.72rem;border:1px solid var(--gray-200);border-radius:5px;padding:3px 6px;background:var(--offwhite);">
+          <option value="pending"      ${s.status==='pending'?'selected':''}>Pending</option>
+          <option value="acknowledged" ${s.status==='acknowledged'?'selected':''}>Acknowledged</option>
+          <option value="confirmed"    ${s.status==='confirmed'?'selected':''}>Confirmed</option>
+          <option value="declined"     ${s.status==='declined'?'selected':''}>Declined</option>
+        </select>
+      </td>
+    </tr>`).join('');
+}
+
+async function updateSubmissionStatus(id, status) {
+  await sb.from('submissions').update({ status }).eq('id', id);
+  toast('Status updated to ' + status);
+  loadSubmissions(); loadDashboard();
+}
+
+// ── CLIENTS ──────────────────────────────────────────────────
+async function loadClients() {
+  const { data } = await sb.from('clients').select('*').order('created_at', { ascending: false });
+  const tbody = document.getElementById('clients-tbody');
+  if (!data?.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray-400);">No clients yet — add your first one!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(c => `
+    <tr>
+      <td><strong>${c.full_name}</strong></td>
+      <td>${c.email}</td>
+      <td>${c.phone || '—'}</td>
+      <td>${c.is_active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Inactive</span>'}</td>
+      <td>${new Date(c.created_at).toLocaleDateString()}</td>
+    </tr>`).join('');
+}
+
+async function addClient() {
+  const name     = document.getElementById('c-name').value.trim();
+  const email    = document.getElementById('c-email').value.trim();
+  const phone    = document.getElementById('c-phone').value.trim();
+  const password = document.getElementById('c-password').value;
+  const notes    = document.getElementById('c-notes').value.trim();
+  const msgEl    = document.getElementById('add-client-msg');
+
+  if (!name || !email || !password) {
+    msgEl.style.color = 'var(--red)'; msgEl.textContent = 'Name, email and password are required.'; return;
+  }
+  msgEl.style.color = 'var(--gray-400)'; msgEl.textContent = 'Creating account...';
+
+  // Create auth user via Supabase Admin API (requires service role)
+  // Note: anon key can't create users directly — use the Supabase dashboard
+  // OR set up a Supabase Edge Function with service role key for this.
+  // For now, instruct advisor to create via dashboard and we insert the profile.
+  msgEl.style.color = 'var(--amber)';
+  msgEl.innerHTML = `
+    <strong>Action required:</strong> Go to your 
+    <a href="https://supabase.com/dashboard/project/ijzbsrsaljxlsmpmgubu/auth/users" target="_blank" style="color:var(--blue);">Supabase Auth dashboard</a>, 
+    create a user with email <strong>${email}</strong> and password <strong>${password}</strong>, 
+    then come back — the profile will sync automatically via the trigger below.<br><br>
+    <em>Or set up a Supabase Edge Function (I can build this for you) to enable one-click client creation here.</em>`;
+}
+
+// ── HELPERS ──────────────────────────────────────────────────
+function statusBadge(status) {
+  const map = { pending:'badge-amber', acknowledged:'badge-blue', confirmed:'badge-green', declined:'badge-red' };
+  return `<span class="badge ${map[status]||'badge-gray'}">${status||'—'}</span>`;
+}
+function typeBadge(type) {
+  const map = { income:'type-income', growth:'type-growth', digital:'type-digital', principal:'type-principal' };
+  const label = { income:'💰 Income', growth:'📈 Growth', digital:'🎯 Digital', principal:'🛡 Principal' };
+  return `<span class="type-tag ${map[type]||''}">${label[type]||type||'—'}</span>`;
+}
+</script>
+</body>
+</html>
